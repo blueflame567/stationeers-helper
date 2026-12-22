@@ -1,106 +1,331 @@
-import {useEffect, useState} from "react"
-import {Activity, Crosshair, FlaskConical, Gauge, Maximize2, Minimize2, MousePointer2, RotateCcw, Snowflake, Thermometer, ThermometerSun, Waves, Zap} from "lucide-react"
+import { useEffect, useState } from "react"
+import {
+  Activity,
+  Crosshair,
+  FlaskConical,
+  Gauge,
+  Maximize2,
+  Minimize2,
+  MousePointer2,
+  RotateCcw,
+  Snowflake,
+  Thermometer,
+  ThermometerSun,
+  Waves,
+  Zap,
+} from "lucide-react"
 import CompareSelect from "./CompareSelect"
-import {boiling, chartExtent, phaseAt, substances, type Substance} from "../physics/substances"
-import {displayPressure, displayTemp, fmt, kelvin, pressureKPa, round, type PressureUnit, type TempUnit} from "../physics/units"
-import {Numeric, Range, Segments} from "../shared"
-import Chart,{phases,type Point,type Scale} from "./Chart"
+import { boiling, chartExtent, phaseAt, substances, type Substance } from "../physics/substances"
+import {
+  displayPressure,
+  displayTemp,
+  fmt,
+  kelvin,
+  pressureKPa,
+  round,
+  type PressureUnit,
+  type TempUnit,
+} from "../physics/units"
+import { Numeric, Range, Segments } from "../shared"
+import Chart, { phases, type Point, type Scale } from "./Chart"
 import "./phase.css"
 
-function ParticleBox({phase}:{phase:keyof typeof phases}){
-  const points=phase==="Gas"?[[35,37],[53,25],[75,43],[88,27],[94,57],[41,66],[60,51],[71,75],[95,80],[55,87],[23,53],[65,12],[78,58],[80,90]]:
-    Array.from({length:36},(_,i)=>{
-      const u=i%4,v=Math.floor(i/4)%3,z=Math.floor(i/12)
-      return [56+u*11-v*14+(phase==="Solid"?0:4*Math.cos(i*3)),52+u*5+v*7-z*(phase==="Solid"?16:10)+(phase==="Solid"?0:4*Math.sin(i*5))]
-    })
-  return <svg className="particles" viewBox="0 0 120 108" aria-hidden="true">
-    <defs><radialGradient id="orb" cx=".32" cy=".25" r=".8"><stop stopColor="white"/><stop offset=".38" stopColor="currentColor"/><stop offset="1" stopColor="currentColor" stopOpacity=".35"/></radialGradient></defs>
-    <path d="M60 2 108 25 108 80 60 104 12 80 12 25 Z M12 25 60 50 108 25 M60 50V104" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".47"/>
-    <path d="M60 2V56L12 80 M60 56 108 80" fill="none" stroke="currentColor" strokeOpacity=".35" strokeDasharray="3 3"/>
-    {points.map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%3===0?3.3:4.2} fill="url(#orb)"/>)}
-  </svg>
+function ParticleBox({ phase }: { phase: keyof typeof phases }) {
+  const points =
+    phase === "Gas"
+      ? [
+          [35, 37],
+          [53, 25],
+          [75, 43],
+          [88, 27],
+          [94, 57],
+          [41, 66],
+          [60, 51],
+          [71, 75],
+          [95, 80],
+          [55, 87],
+          [23, 53],
+          [65, 12],
+          [78, 58],
+          [80, 90],
+        ]
+      : Array.from({ length: 36 }, (_, i) => {
+          const u = i % 4,
+            v = Math.floor(i / 4) % 3,
+            z = Math.floor(i / 12)
+          return [
+            56 + u * 11 - v * 14 + (phase === "Solid" ? 0 : 4 * Math.cos(i * 3)),
+            52 +
+              u * 5 +
+              v * 7 -
+              z * (phase === "Solid" ? 16 : 10) +
+              (phase === "Solid" ? 0 : 4 * Math.sin(i * 5)),
+          ]
+        })
+  return (
+    <svg className="particles" viewBox="0 0 120 108" aria-hidden="true">
+      <defs>
+        <radialGradient id="orb" cx=".32" cy=".25" r=".8">
+          <stop stopColor="white" />
+          <stop offset=".38" stopColor="currentColor" />
+          <stop offset="1" stopColor="currentColor" stopOpacity=".35" />
+        </radialGradient>
+      </defs>
+      <path
+        d="M60 2 108 25 108 80 60 104 12 80 12 25 Z M12 25 60 50 108 25 M60 50V104"
+        fill="currentColor"
+        fillOpacity=".045"
+        stroke="currentColor"
+        strokeOpacity=".47"
+      />
+      <path
+        d="M60 2V56L12 80 M60 56 108 80"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity=".35"
+        strokeDasharray="3 3"
+      />
+      {points.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 3.3 : 4.2} fill="url(#orb)" />
+      ))}
+    </svg>
+  )
 }
-function Properties({s,tUnit,pUnit}:{s:Substance,tUnit:TempUnit,pUnit:PressureUnit}){
+function Properties({ s, tUnit, pUnit }: { s: Substance; tUnit: TempUnit; pUnit: PressureUnit }) {
   const metrics = [
-    [Snowflake,"Freezing point",fmt(round(displayTemp(s.freeze,tUnit),2)),tUnit],
-    [Gauge,"Min. liquid pressure",fmt(displayPressure(s.min,pUnit),pUnit==="kPa"?2:4),pUnit],
-    [ThermometerSun,"Max. liquid temp.",fmt(displayTemp(s.critical,tUnit)),tUnit],
-    [Activity,"Specific heat",fmt(s.heat),"J/mol·K"],
-    [Zap,"Latent heat",fmt(s.latent),"J/mol"]
+    [Snowflake, "Freezing point", fmt(round(displayTemp(s.freeze, tUnit), 2)), tUnit],
+    [Gauge, "Min. liquid pressure", fmt(displayPressure(s.min, pUnit), pUnit === "kPa" ? 2 : 4), pUnit],
+    [ThermometerSun, "Max. liquid temp.", fmt(displayTemp(s.critical, tUnit)), tUnit],
+    [Activity, "Specific heat", fmt(s.heat), "J/mol·K"],
+    [Zap, "Latent heat", fmt(s.latent), "J/mol"],
   ] as const
-  return <section className="panel properties"><h2><FlaskConical/>{s.name} properties</h2>
-    <div className="property-list">{metrics.map(([Icon,label,value,unit])=><div className="metric" key={label}>
-      <div><Icon size={16}/>{label}</div><strong>{value} <small>{unit}</small></strong>
-    </div>)}</div></section>
-}
-const defaults={k:140,p:101.325}
-export default function PhasePage(){
-  const params=new URLSearchParams(location.search)
-  const [selected,setSelected]=useState([substances.find(a=>a.id===params.get("gas"))??substances[0]])
-  const s=selected[0]
-  const comparing=selected.length>1
-  const [point,setPoint]=useState<Point>(()=>{
-    const k=Number(params.get("k")),p=Number(params.get("p"))
-    return k>0 && k<=10000 && p>0 && p<=1e9 ? {k,p} : defaults
-  })
-  const [tUnit,setTemp]=useState<TempUnit>("K")
-  const [pUnit,setPressure]=useState<PressureUnit>("kPa")
-  const [scale,setScale]=useState<Scale>(point.p<1?"Linear":"Log")
-  const [expanded,setExpanded]=useState(false)
-  useEffect(()=>{
-    if (!expanded)return
-    function key(e:KeyboardEvent){if(e.key==="Escape")setExpanded(false)}
-    window.addEventListener("keydown",key)
-    return ()=>window.removeEventListener("keydown",key)
-  },[expanded])
-  const {k,p}=point
-  const phase=phaseAt(s,k,p)
-  const Icon=phases[phase]
-  const boil=boiling(s,p)
-  const extent=Math.max(...selected.map(chartExtent))
-  const maxK=Math.max(extent,k>extent?Math.ceil(k/100)*100:0)
-  const linearBase = Math.max(...selected.map(a=>a.max))+1000
-  const maxP=scale==="Log"?Math.max(60000,10**Math.ceil(Math.log10(p||1))):Math.max(linearBase, Math.ceil(p/1000)*1000)
-  const temperature=(n:number)=>setPoint({...point,k:round(kelvin(n,tUnit),6)})
-  const pressure=(n:number)=>{const next=pressureKPa(n,pUnit);if(next<1)setScale("Linear");setPoint({...point,p:next})}
-  function reset(){setPoint(defaults);setScale("Log");setTemp("K");setPressure("kPa")}
-  return <>
-    <div className={"phase-layout"+(expanded?" expanded":"")}>
-      <section className="panel diagram">
-        <div className="chart-top between">
-          <CompareSelect selected={selected} change={setSelected}/>
-          <div className="chart-actions">
-            <Segments<Scale> label="Pressure scale" value={scale} options={["Linear","Log"]} onChange={v=>{if(v==="Log"&&p<1)setPoint({...point,p:1});setScale(v)}}/>
-            <button className="icon outlined" title={expanded?"Exit expanded view":"Expand chart"} aria-label={expanded?"Exit expanded view":"Expand chart"} onClick={()=>setExpanded(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button>
+  return (
+    <section className="panel properties">
+      <h2>
+        <FlaskConical />
+        {s.name} properties
+      </h2>
+      <div className="property-list">
+        {metrics.map(([Icon, label, value, unit]) => (
+          <div className="metric" key={label}>
+            <div>
+              <Icon size={16} />
+              {label}
+            </div>
+            <strong>
+              {value} <small>{unit}</small>
+            </strong>
           </div>
-        </div>
-        <Chart {...{s,selected,point,maxK,maxP,tUnit,pUnit,scale}} onChange={setPoint}/>
-        <div className="chart-footer between">
-          {comparing?<div className="legend"><span>Dashed · Freezing</span><span>Solid · Vapor curve</span></div>:<div className="legend">{Object.keys(phases).map(name=><span key={name}><i className={name}/>{name}</span>)}</div>}
-          <span><MousePointer2 size={14}/>Click or drag to move the probe</span>
-        </div>
-      </section>
-      <section className="panel probe">
-        <div className="between"><h2><Crosshair/>State probe</h2><button className="text-action" onClick={reset}><RotateCcw size={14}/>Reset</button></div>
-        <div className="probe-field">
-          <div className="field-label"><Thermometer/>Temperature</div>
-          <Numeric label="Temperature" value={displayTemp(k,tUnit)} min={displayTemp(0,tUnit)} max={displayTemp(10000,tUnit)} onChange={temperature}>
-            <Segments<TempUnit> label="Temperature unit" value={tUnit} options={["K","°C"]} onChange={setTemp}/>
-          </Numeric>
-          <Range label="Adjust temperature" value={k/maxK} onChange={v=>setPoint({...point,k:round(v*maxK)})}/>
-        </div>
-        <div className="probe-field">
-          <div className="field-label"><Gauge/>Pressure</div>
-          <Numeric label="Pressure" value={displayPressure(p,pUnit)} digits={pUnit==="MPa"?6:3} max={displayPressure(1e9,pUnit)} onChange={pressure}>
-            <Segments<PressureUnit> label="Pressure unit" value={pUnit} options={["kPa","MPa"]} onChange={setPressure}/>
-          </Numeric>
-          <Range label="Adjust pressure" value={scale==="Log"?Math.log(p)/Math.log(maxP):p/maxP} onChange={v=>setPoint({...point,p:round(scale==="Log"?maxP**v:v*maxP,3)})}/>
-        </div>
-        {comparing?<div className="comparison">{selected.map(a=><button key={a.id} aria-pressed={a===s} title={"Show "+a.name+" properties"} onClick={()=>setSelected([a,...selected.filter(other=>other!==a)])}><i style={{background:a.color}}/>{a.name}<span className={phaseAt(a,k,p)}>{phaseAt(a,k,p)}</span></button>)}</div>:<div className={"phase-result "+phase} aria-live="polite"><div><span>Current phase</span><strong><Icon/>{phase}</strong></div><ParticleBox phase={phase}/></div>}
-        <div className="boiling"><span><Waves size={16}/>Boiling point</span><strong>{boil===null?"Below min. pressure":fmt(displayTemp(boil,tUnit))+" "+tUnit}</strong></div>
-      </section>
-    </div>
-    {s.liquidOnly && <p className="notice">This liquid has no matching gas. The gas region shows where evaporation occurs. The resulting gas has a different composition.</p>}
-    <Properties {...{s,tUnit,pUnit}}/>
-  </>
+        ))}
+      </div>
+    </section>
+  )
+}
+const defaults = { k: 140, p: 101.325 }
+export default function PhasePage() {
+  const params = new URLSearchParams(location.search)
+  const [selected, setSelected] = useState([
+    substances.find((a) => a.id === params.get("gas")) ?? substances[0],
+  ])
+  const s = selected[0]
+  const comparing = selected.length > 1
+  const [point, setPoint] = useState<Point>(() => {
+    const k = Number(params.get("k")),
+      p = Number(params.get("p"))
+    return k > 0 && k <= 10000 && p > 0 && p <= 1e9 ? { k, p } : defaults
+  })
+  const [tUnit, setTemp] = useState<TempUnit>("K")
+  const [pUnit, setPressure] = useState<PressureUnit>("kPa")
+  const [scale, setScale] = useState<Scale>(point.p < 1 ? "Linear" : "Log")
+  const [expanded, setExpanded] = useState(false)
+  useEffect(() => {
+    if (!expanded) return
+    function key(e: KeyboardEvent) {
+      if (e.key === "Escape") setExpanded(false)
+    }
+    window.addEventListener("keydown", key)
+    return () => window.removeEventListener("keydown", key)
+  }, [expanded])
+  const { k, p } = point
+  const phase = phaseAt(s, k, p)
+  const Icon = phases[phase]
+  const boil = boiling(s, p)
+  const extent = Math.max(...selected.map(chartExtent))
+  const maxK = Math.max(extent, k > extent ? Math.ceil(k / 100) * 100 : 0)
+  const linearBase = Math.max(...selected.map((a) => a.max)) + 1000
+  const maxP =
+    scale === "Log"
+      ? Math.max(60000, 10 ** Math.ceil(Math.log10(p || 1)))
+      : Math.max(linearBase, Math.ceil(p / 1000) * 1000)
+  const temperature = (n: number) => setPoint({ ...point, k: round(kelvin(n, tUnit), 6) })
+  const pressure = (n: number) => {
+    const next = pressureKPa(n, pUnit)
+    if (next < 1) setScale("Linear")
+    setPoint({ ...point, p: next })
+  }
+  function reset() {
+    setPoint(defaults)
+    setScale("Log")
+    setTemp("K")
+    setPressure("kPa")
+  }
+  return (
+    <>
+      <div className={"phase-layout" + (expanded ? " expanded" : "")}>
+        <section className="panel diagram">
+          <div className="chart-top between">
+            <CompareSelect selected={selected} change={setSelected} />
+            <div className="chart-actions">
+              <Segments<Scale>
+                label="Pressure scale"
+                value={scale}
+                options={["Linear", "Log"]}
+                onChange={(v) => {
+                  if (v === "Log" && p < 1) setPoint({ ...point, p: 1 })
+                  setScale(v)
+                }}
+              />
+              <button
+                className="icon outlined"
+                title={expanded ? "Exit expanded view" : "Expand chart"}
+                aria-label={expanded ? "Exit expanded view" : "Expand chart"}
+                onClick={() => setExpanded(!expanded)}
+              >
+                {expanded ? <Minimize2 /> : <Maximize2 />}
+              </button>
+            </div>
+          </div>
+          <Chart {...{ s, selected, point, maxK, maxP, tUnit, pUnit, scale }} onChange={setPoint} />
+          <div className="chart-footer between">
+            {comparing ? (
+              <div className="legend">
+                <span>Dashed · Freezing</span>
+                <span>Solid · Vapor curve</span>
+              </div>
+            ) : (
+              <div className="legend">
+                {Object.keys(phases).map((name) => (
+                  <span key={name}>
+                    <i className={name} />
+                    {name}
+                  </span>
+                ))}
+              </div>
+            )}
+            <span>
+              <MousePointer2 size={14} />
+              Click or drag to move the probe
+            </span>
+          </div>
+        </section>
+        <section className="panel probe">
+          <div className="between">
+            <h2>
+              <Crosshair />
+              State probe
+            </h2>
+            <button className="text-action" onClick={reset}>
+              <RotateCcw size={14} />
+              Reset
+            </button>
+          </div>
+          <div className="probe-field">
+            <div className="field-label">
+              <Thermometer />
+              Temperature
+            </div>
+            <Numeric
+              label="Temperature"
+              value={displayTemp(k, tUnit)}
+              min={displayTemp(0, tUnit)}
+              max={displayTemp(10000, tUnit)}
+              onChange={temperature}
+            >
+              <Segments<TempUnit>
+                label="Temperature unit"
+                value={tUnit}
+                options={["K", "°C"]}
+                onChange={setTemp}
+              />
+            </Numeric>
+            <Range
+              label="Adjust temperature"
+              value={k / maxK}
+              onChange={(v) => setPoint({ ...point, k: round(v * maxK) })}
+            />
+          </div>
+          <div className="probe-field">
+            <div className="field-label">
+              <Gauge />
+              Pressure
+            </div>
+            <Numeric
+              label="Pressure"
+              value={displayPressure(p, pUnit)}
+              digits={pUnit === "MPa" ? 6 : 3}
+              max={displayPressure(1e9, pUnit)}
+              onChange={pressure}
+            >
+              <Segments<PressureUnit>
+                label="Pressure unit"
+                value={pUnit}
+                options={["kPa", "MPa"]}
+                onChange={setPressure}
+              />
+            </Numeric>
+            <Range
+              label="Adjust pressure"
+              value={scale === "Log" ? Math.log(p) / Math.log(maxP) : p / maxP}
+              onChange={(v) =>
+                setPoint({ ...point, p: round(scale === "Log" ? maxP ** v : v * maxP, 3) })
+              }
+            />
+          </div>
+          {comparing ? (
+            <div className="comparison">
+              {selected.map((a) => (
+                <button
+                  key={a.id}
+                  aria-pressed={a === s}
+                  title={"Show " + a.name + " properties"}
+                  onClick={() => setSelected([a, ...selected.filter((other) => other !== a)])}
+                >
+                  <i style={{ background: a.color }} />
+                  {a.name}
+                  <span className={phaseAt(a, k, p)}>{phaseAt(a, k, p)}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className={"phase-result " + phase} aria-live="polite">
+              <div>
+                <span>Current phase</span>
+                <strong>
+                  <Icon />
+                  {phase}
+                </strong>
+              </div>
+              <ParticleBox phase={phase} />
+            </div>
+          )}
+          <div className="boiling">
+            <span>
+              <Waves size={16} />
+              Boiling point
+            </span>
+            <strong>
+              {boil === null ? "Below min. pressure" : fmt(displayTemp(boil, tUnit)) + " " + tUnit}
+            </strong>
+          </div>
+        </section>
+      </div>
+      {s.liquidOnly && (
+        <p className="notice">
+          This liquid has no matching gas. The gas region shows where evaporation occurs. The resulting
+          gas has a different composition.
+        </p>
+      )}
+      <Properties {...{ s, tUnit, pUnit }} />
+    </>
+  )
 }
