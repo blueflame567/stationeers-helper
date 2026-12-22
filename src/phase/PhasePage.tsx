@@ -127,7 +127,8 @@ export default function PhasePage() {
   const [selected, setSelected] = useState([
     substances.find((a) => a.id === params.get("gas")) ?? substances[0],
   ])
-  const s = selected[0]
+  const empty = selected.length === 0
+  const s = selected[0] ?? substances[0]
   const comparing = selected.length > 1
   const [point, setPoint] = useState<Point>(() => {
     const k = Number(params.get("k")),
@@ -150,9 +151,9 @@ export default function PhasePage() {
   const phase = phaseAt(s, k, p)
   const Icon = phases[phase]
   const boil = boiling(s, p)
-  const extent = Math.max(...selected.map(chartExtent))
+  const extent = empty ? chartExtent(s) : Math.max(...selected.map(chartExtent))
   const maxK = Math.max(extent, k > extent ? Math.ceil(k / 100) * 100 : 0)
-  const linearBase = Math.max(...selected.map((a) => a.max)) + 1000
+  const linearBase = empty ? 7000 : Math.max(...selected.map((a) => a.max)) + 1000
   const maxP =
     scale === "Log"
       ? Math.max(60000, 10 ** Math.ceil(Math.log10(p || 1)))
@@ -195,28 +196,41 @@ export default function PhasePage() {
               </button>
             </div>
           </div>
-          <Chart {...{ s, selected, point, maxK, maxP, tUnit, pUnit, scale }} onChange={setPoint} />
-          <div className="chart-footer between">
-            {comparing ? (
-              <div className="legend">
-                <span>Dashed · Freezing</span>
-                <span>Solid · Vapor curve</span>
+          {empty ? (
+            <div className="plot empty-plot">
+              <FlaskConical size={36} />
+              <h2>No substances selected</h2>
+              <p>Choose a substance above to plot its phase boundaries.</p>
+              <button className="outlined" onClick={() => setSelected([substances[0]])}>
+                Show oxygen
+              </button>
+            </div>
+          ) : (
+            <>
+              <Chart {...{ s, selected, point, maxK, maxP, tUnit, pUnit, scale }} onChange={setPoint} />
+              <div className="chart-footer between">
+                {comparing ? (
+                  <div className="legend">
+                    <span>Dashed · Freezing</span>
+                    <span>Solid · Vapor curve</span>
+                  </div>
+                ) : (
+                  <div className="legend">
+                    {Object.keys(phases).map((name) => (
+                      <span key={name}>
+                        <i className={name} />
+                        {name}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <span>
+                  <MousePointer2 size={14} />
+                  Click or drag to move the probe
+                </span>
               </div>
-            ) : (
-              <div className="legend">
-                {Object.keys(phases).map((name) => (
-                  <span key={name}>
-                    <i className={name} />
-                    {name}
-                  </span>
-                ))}
-              </div>
-            )}
-            <span>
-              <MousePointer2 size={14} />
-              Click or drag to move the probe
-            </span>
-          </div>
+            </>
+          )}
         </section>
         <section className="panel probe">
           <div className="between">
@@ -281,42 +295,48 @@ export default function PhasePage() {
               }
             />
           </div>
-          {comparing ? (
-            <div className="comparison">
-              {selected.map((a) => (
-                <button
-                  key={a.id}
-                  aria-pressed={a === s}
-                  title={"Show " + a.name + " properties"}
-                  onClick={() => setSelected([a, ...selected.filter((other) => other !== a)])}
-                >
-                  <i style={{ background: a.color }} />
-                  {a.name}
-                  <span className={phaseAt(a, k, p)}>{phaseAt(a, k, p)}</span>
-                </button>
-              ))}
-            </div>
+          {empty ? (
+            <p>Choose one or more substances to see their phase at this temperature and pressure.</p>
           ) : (
-            <div className={"phase-result " + phase} aria-live="polite">
-              <div>
-                <span>Current phase</span>
+            <>
+              {comparing ? (
+                <div className="comparison">
+                  {selected.map((a) => (
+                    <button
+                      key={a.id}
+                      aria-pressed={a === s}
+                      title={"Show " + a.name + " properties"}
+                      onClick={() => setSelected([a, ...selected.filter((other) => other !== a)])}
+                    >
+                      <i style={{ background: a.color }} />
+                      {a.name}
+                      <span className={phaseAt(a, k, p)}>{phaseAt(a, k, p)}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className={"phase-result " + phase} aria-live="polite">
+                  <div>
+                    <span>Current phase</span>
+                    <strong>
+                      <Icon />
+                      {phase}
+                    </strong>
+                  </div>
+                  <ParticleBox phase={phase} />
+                </div>
+              )}
+              <div className="boiling">
+                <span>
+                  <Waves size={16} />
+                  Boiling point
+                </span>
                 <strong>
-                  <Icon />
-                  {phase}
+                  {boil === null ? "Below min. pressure" : fmt(displayTemp(boil, tUnit)) + " " + tUnit}
                 </strong>
               </div>
-              <ParticleBox phase={phase} />
-            </div>
+            </>
           )}
-          <div className="boiling">
-            <span>
-              <Waves size={16} />
-              Boiling point
-            </span>
-            <strong>
-              {boil === null ? "Below min. pressure" : fmt(displayTemp(boil, tUnit)) + " " + tUnit}
-            </strong>
-          </div>
         </section>
       </div>
       {s.liquidOnly && (
@@ -325,7 +345,7 @@ export default function PhasePage() {
           gas has a different composition.
         </p>
       )}
-      <Properties {...{ s, tUnit, pUnit }} />
+      {!empty && <Properties {...{ s, tUnit, pUnit }} />}
     </>
   )
 }

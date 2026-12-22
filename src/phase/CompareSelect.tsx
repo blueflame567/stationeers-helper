@@ -43,22 +43,28 @@ export default function CompareSelect({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <span className="symbol" style={{ color: s.color }}>
-          {s.symbol}
+        <span className="symbol" style={{ color: s?.color }}>
+          {s?.symbol ?? "–"}
         </span>
-        <span>{s.name}</span>
+        <span>{s?.name ?? "Choose gases"}</span>
         {selected.length > 1 && <b>+{selected.length - 1}</b>}
         <ChevronDown size={16} />
       </button>
       {open && (
         <div role="group" aria-label="Compare substances" className="picker">
-          <div className="between">
-            <h3>Compare substances</h3>
-            <button className="text-action" disabled={selected.length < 2} onClick={() => change([s])}>
-              Clear others
-            </button>
-          </div>
+          <h3>Compare substances</h3>
           <p>Pick a name to show it alone. Tick boxes to compare.</p>
+          <div className="pick-actions">
+            <button disabled={selected.length === substances.length} onClick={() => change(substances)}>
+              Select all
+            </button>
+            <button disabled={!selected.length} onClick={() => change([])}>
+              Select none
+            </button>
+            <span>
+              {selected.length} / {substances.length}
+            </span>
+          </div>
           <div className="choices">
             {substances.map((a) => (
               <div className="option" key={a.id}>
@@ -66,7 +72,6 @@ export default function CompareSelect({
                   type="checkbox"
                   aria-label={"Compare " + a.name}
                   checked={selected.includes(a)}
-                  disabled={selected.length === 1 && a === s}
                   onChange={(e) =>
                     change(e.target.checked ? [...selected, a] : selected.filter((b) => b !== a))
                   }

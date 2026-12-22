@@ -498,3 +498,31 @@ body:has(.expanded) {
     font-size: 11px;
   }
 }
+.pick-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-block: 1px solid #ffffff14;
+  padding: 10px 0;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--mint);
+}
+.pick-actions span {
+  margin-left: auto;
+  color: var(--sub);
+  font-family: var(--mono);
+}
+.empty-plot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+  color: var(--sub);
+}
+.empty-plot h2 {
+  color: var(--fg);
+}
