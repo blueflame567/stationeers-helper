@@ -1,0 +1,181 @@
+{
+  "ItemKitFuselage": {
+    "Steel": 20.0
+  },
+  "ItemKitLaunchTower": {
+    "Steel": 10.0
+  },
+  "ItemKitLaunchMount": {
+    "Steel": 60.0
+  },
+  "ItemKitLaunchMountOrbital": {
+    "Steel": 40.0,
+    "Invar": 20.0
+  },
+  "ItemKitChuteUmbilical": {
+    "Steel": 10.0,
+    "Copper": 3.0
+  },
+  "ItemKitElectricUmbilical": {
+    "Steel": 5.0,
+    "Gold": 5.0
+  },
+  "ItemKitLiquidUmbilical": {
+    "Steel": 5.0,
+    "Copper": 5.0
+  },
+  "ItemKitGasUmbilical": {
+    "Steel": 5.0,
+    "Copper": 5.0
+  },
+  "ItemKitRocketBattery": {
+    "Electrum": 5.0,
+    "Solder": 5.0,
+    "Steel": 10.0
+  },
+  "ItemKitRocketGasFuelTank": {
+    "Copper": 5.0,
+    "Steel": 10.0
+  },
+  "ItemKitRocketLiquidFuelTank": {
+    "Copper": 5.0,
+    "Steel": 20.0
+  },
+  "ItemKitRocketAvionics": {
+    "Solder": 3.0,
+    "Electrum": 2.0
+  },
+  "ItemKitRocketCelestialTracker": {
+    "Steel": 5.0,
+    "Electrum": 5.0
+  },
+  "ItemKitRocketDatalink": {
+    "Solder": 3.0,
+    "Electrum": 2.0
+  },
+  "ItemKitRocketCircuitHousing": {
+    "Solder": 3.0,
+    "Electrum": 2.0
+  },
+  "ItemKitRocketCargoStorage": {
+    "Invar": 5.0,
+    "Constantan": 10.0,
+    "Steel": 10.0
+  },
+  "ItemKitRocketMiner": {
+    "Steel": 10.0,
+    "Electrum": 5.0,
+    "Invar": 5.0,
+    "Constantan": 10.0
+  },
+  "ItemKitAccessBridge": {
+    "Copper": 2.0,
+    "Gold": 3.0,
+    "Steel": 10.0
+  },
+  "ItemKitStairwell": {
+    "Iron": 15.0
+  },
+  "ItemKitRocketScanner": {
+    "Copper": 10.0,
+    "Gold": 10.0
+  },
+  "ItemRocketScanningHead": {
+    "Copper": 3.0,
+    "Gold": 2.0
+  },
+  "ItemRocketDeepScanningHead": {
+    "Copper": 3.0,
+    "Gold": 2.0
+  },
+  "ItemRocketMiningDrillHead": {
+    "Steel": 20.0
+  },
+  "ItemRocketMiningDrillHeadMineral": {
+    "Steel": 20.0,
+    "Constantan": 10.0
+  },
+  "ItemRocketMiningDrillHeadIce": {
+    "Steel": 20.0,
+    "Electrum": 10.0
+  },
+  "ItemRocketMiningDrillHeadDurable": {
+    "Steel": 20.0
+  },
+  "ItemRocketMiningDrillHeadLongTerm": {
+    "Steel": 20.0,
+    "Invar": 10.0
+  },
+  "ItemRocketMiningDrillHeadHighSpeedIce": {
+    "Steel": 20.0,
+    "Invar": 10.0
+  },
+  "ItemRocketMiningDrillHeadHighSpeedMineral": {
+    "Steel": 20.0,
+    "Invar": 10.0
+  },
+  "ItemKitGovernedGasRocketEngine": {
+    "Copper": 10.0,
+    "Gold": 5.0,
+    "Steel": 15.0
+  },
+  "ItemKitPressureFedGasEngine": {
+    "Steel": 20.0,
+    "Electrum": 5.0,
+    "Invar": 20.0,
+    "Constantan": 10.0
+  },
+  "ItemKitPressureFedLiquidEngine": {
+    "Astroloy": 10.0,
+    "Inconel": 5.0,
+    "Waspaloy": 15.0
+  },
+  "ItemKitPumpedLiquidEngine": {
+    "Steel": 15.0,
+    "Electrum": 5.0,
+    "Constantan": 10.0
+  },
+  "ItemKitRocketTransformerSmall": {
+    "Steel": 10.0,
+    "Electrum": 5.0
+  },
+  "ItemKitRocketAtmospherics": {
+    "Steel": 10.0,
+    "Electrum": 5.0,
+    "Copper": 20.0
+  },
+  "ItemKitPayloadDeliveryContainer": {
+    "Steel": 10.0,
+    "Invar": 5.0,
+    "Electrum": 5.0
+  },
+  "ItemKitOrbitalLaunchMountPayload": {
+    "Steel": 40.0,
+    "Invar": 20.0
+  },
+  "ItemKitRocketLargePayloadBay": {
+    "Steel": 10.0,
+    "Electrum": 5.0,
+    "Invar": 5.0,
+    "Constantan": 10.0
+  },
+  "ItemKitCrewModule": {
+    "Steel": 10.0,
+    "Electrum": 5.0,
+    "Solder": 5.0
+  },
+  "ItemKitCrewModuleElectronics": {
+    "Silicon": 5.0,
+    "Electrum": 5.0,
+    "Solder": 2.0
+  },
+  "ItemKitCrewModuleChair": {
+    "Iron": 20.0,
+    "Copper": 5.0
+  },
+  "ItemKitCrewModuleScreen": {
+    "Steel": 5.0,
+    "Copper": 5.0,
+    "Solder": 3.0
+  }
+}
