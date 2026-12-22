@@ -1,0 +1,38 @@
+name: Bug or incorrect game value
+description: Report a calculation, interface or simulator problem.
+title: "[Bug] "
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Affected tool
+      options:
+        - Phase Diagram
+        - Gas Calculator
+        - Rocket Planner
+        - IC10 Simulator
+        - Deployment or navigation
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include exact inputs, units, selected parts or a minimal IC10 example.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+      description: For a game data report, include the game build and a Stationpedia reference or measurement.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, screen size and deployment
+      placeholder: Firefox, 1100 × 760, Docker
+  - type: markdown
+    attributes:
+      value: Please remove passwords, tokens, server addresses and private save data from any attachments.

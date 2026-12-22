@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest one improvement to a tool.
+title: "[Feature] "
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool or page
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Give a concrete example from your game.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: How would you verify it works?
+      description: Describe an action and the result you expect.
+    validations:
+      required: true

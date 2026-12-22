@@ -2,12 +2,12 @@
 
 ## First release
 
-- [ ] Establish a versioned reference for game mechanics.
-- [ ] Ship the responsive workbench and interactive phase diagram.
-- [ ] Add the gas calculator with mixture support.
-- [ ] Serve a pinned copy of the IC10 simulator.
-- [ ] Add rocket assembly planning, validation and a build list.
-- [ ] Verify deployment, document usage and publish to GitHub.
+- [x] Establish a versioned reference for game mechanics.
+- [x] Ship the responsive workbench and interactive phase diagram.
+- [x] Add the gas calculator with mixture support.
+- [x] Serve a pinned copy of the IC10 simulator.
+- [x] Add rocket assembly planning, validation and a build list.
+- [x] Verify deployment, document usage and publish to GitHub.
 
 ## Later releases
 

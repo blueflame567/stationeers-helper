@@ -1,0 +1,45 @@
+# Game data and assumptions
+
+## Reference build
+
+Stationeers **0.2.6437.27829** (Steam build **27493365**, December 18, 2026) is the reference for this release. The installed `rocketstation_Data/StreamingAssets/version.ini` and the [developer announcements](https://steamcommunity.com/app/544550/announcements/) identify the Low Orbit content and follow-up fixes. This is a versioned snapshot. The app does not read a player’s game or silently change values when a new patch lands.
+
+## Phase diagram
+
+The [substance table](../src/physics/substances.ts) contains 15 coefficient pairs and their liquid pressure limits. All 60 numbers were checked against the reference build’s `MoleHelper` and `Mole` data. Specific and latent heats come from `Chemistry`. For a visual explanation of the in-game chart, see the [community phase change guide](https://stationeers-wiki.com/Phase_Change_guide).
+
+For constants `A` and `B`, the vapor curve has pressure `P = A × T^B` and inverse `T = (P / A)^(1 / B)`. Internal values use kelvin and kilopascals. Celsius uses an offset of 273.15. The chart clamps the curve at the per-substance minimum and maximum pressures. The probe evaluates the formula directly.
+
+- The low-temperature region freezes at or above 6.3 kPa. Below that pressure the gas stays gaseous. Freezing takes precedence at the freezing temperature. The minimum pressure for liquid can be higher than 6.3 kPa.
+- The freezing point follows the lower end of the curve except for water (273.15 K) and polluted water (276.15 K). The stored single-precision constants are preserved.
+- The high-temperature limit comes from the upper end of each curve. Higher pressure cannot raise this temperature further. At equal vapor pressure the probe shows the gas side of the boundary.
+- Oxygen freezes at about 56.42 K. At 101.325 kPa its boiling point is about 86.54 K. Water at that pressure boils at about 384.01 K in this build.
+- The evaporation products for polluted water, alcohol and liquid sodium chloride are steam, methane and pollutant respectively. Helium is included in the gas calculator and has no condensation curve.
+- Log pressure starts at 1 kPa. Values below that switch to the linear scale. Temperature limits adapt to the selected substances. The probe shows phase regions, without modeling the amount transferred, latent heat exchange or time to equilibrium.
+
+## Gas calculations
+
+The solver uses `PV = nRT` with `R = 8.3144 kPa·L/(mol·K)` from the game. In an ideal gas mixture a component’s partial pressure is its mole fraction times the total pressure. The energy estimate is the sum of `nᵢ × Cᵢ × T` in joules. The game's `Atmosphere.StateChange` passes total gas pressure to `GasMixture.StateChangeGasses` and `StateChangeLiquids`. Phase links use this same pressure.
+
+A gas pipe adds 10 L per the build’s `Chemistry.PipeVolume`. Presets for the [gas canister](https://www.stationeers-wiki.com/Gas_Canister), [portable tank](https://www.stationeers-wiki.com/Portable_Tank) and [station tanks](https://www.stationeers-wiki.com/Tank) use 64, 790, 6,000 and 50,000 L. Enter the free gas volume for a connected network. The solver assumes a single temperature and no combustion, liquid displacement or reaction products.
+
+## Rocket planning
+
+The [Low Orbit announcement](https://steamcommunity.com/app/544550/announcements/) covers the occupied-chair travel restriction and deployment of the orbital launch mount from a large payload bay. The [in-game rocket guide](https://www.stationeers-wiki.com/Ingame_Guides_-_Rockets) describes engine mounting, avionics, umbilicals and ground control. The planner also uses the installed English Stationpedia entries for engines, the chair and payload types.
+
+- Each example is a starting layout. The stack fixes the engine mount at the bottom and the fairing at the top. Intermediate sections can move. A crew compartment uses a separate crew module kit. The illustrated shapes and colors are schematic.
+- Hull mass includes 100 kg for the engine mount, 250 kg per ordinary body section, 1,200 kg per crew section and zero for the fairing. These correspond to the game's structural mass contributions. Internals, engines, payload and propellant are excluded. This number alone cannot establish launch capability.
+- [Gas tank](https://www.stationeers-wiki.com/Kit_(Rocket_Gas_Fuel_Tank)) kit counts are 1 and 5 for small and medium tanks. [Liquid tanks](https://www.stationeers-wiki.com/Kit_(Rocket_Liquid_Fuel_Tank)) take 1, 5 or 10 kits, and [cargo storage](https://www.stationeers-wiki.com/Kit_(Rocket_Cargo_Storage)) takes 1 or 2. Other listed parts count one print per unit.
+- Material totals multiply those counts by the [Rocket Manufactory recipes](../src/rocket/recipes.json). The optional ground equipment adds a surface mount, one uplink for a downlink, and matching tower-side umbilicals. Tower height, tools, assembly materials and connections depend on the physical layout.
+- The planner checks the selected equipment, including a chair per passenger, one bay per payload in the same planned section, compatible feeds and mining or scanning equipment. Some checks describe recommended configurations. A different plumbing design may work. Verify placement, pressure, power, available thrust, fuel, launch clearance and landing conditions in game. The planner does not simulate a flight.
+
+## Updating the snapshot
+
+1. Identify the exact build and check the release notes. Compare the phase coefficients, limits and heat values with that build. Update the substance table and tests together.
+2. Refresh printing costs from an installed game using PowerShell 7. The script reads only the recipe XML and writes numeric material costs.
+
+   ```powershell
+   ./scripts/recipes.ps1 -GameDirectory 'PATH_TO_STATIONEERS'
+   ```
+
+3. Review changes to kit quantities and assembly rules separately. Confirm representative probes in Stationpedia, run `npm test` and follow the [browser checks](../README.md#develop-and-verify).

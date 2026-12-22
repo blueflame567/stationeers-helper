@@ -3,7 +3,7 @@
 Build a self-hosted Stationeers workbench with four directly linkable tools. Keep calculations in testable TypeScript and ship static assets through a single Docker service.
 
 1. **Establish the evidence.** Record the installed game build and current release notes. Check phase curves, the gas law, rocket parts and assembly constraints against game data. Check the simulator license and pin a working upstream revision.
-2. **Build the shell.** Use React, TypeScript and Vite for shared navigation, dark styling, accessible controls and responsive layouts. Start on the phase diagram. Use local assets so the running tools work without external APIs.
+2. **Build the shell.** Use React, TypeScript and Vite for shared navigation, dark styling, accessible controls and responsive layouts. Start on the phase diagram. Keep the core tools local and document external resources used by the upstream simulator.
 3. **Implement thermodynamics.** Plot phase boundaries for each supported substance. Support pointer, keyboard and numeric probing, unit changes and mixture partial pressures. Add a gas calculator that solves each gas-law variable. Test boundary cases and round trips.
 4. **Integrate IC10.** Clone the requested simulator, isolate its build and serve its editor under the same origin. Retain upstream notices. Verify the editor and execution controls in a browser.
 5. **Implement rocket planning.** Support ordering and configuring rocket parts for the current game mechanics. Check the build against game constraints and generate a useful parts list. Allow saving and reloading designs.

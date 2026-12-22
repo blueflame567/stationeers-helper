@@ -1,0 +1,62 @@
+# Stationeers Helper
+
+An independent, self-hosted workbench for Stationeers. The current reference is **0.2.6437.27829**, the December 18, 2026 hotfix for the [Low Orbit update](https://steamcommunity.com/app/544550/announcements/). See [game data and assumptions](docs/game-data.md) for the source of each calculation.
+
+| Page | What you can do |
+| --- | --- |
+| **Phase Diagram** · `/` | Click or drag to move the probe, or focus the plot and use the arrow keys. Hold Shift for larger steps. Pick a substance by name or tick several boxes to compare curves. Select a comparison row to inspect its properties. |
+| **Gas Calculator** · `/gas` | Solve for pressure, volume, temperature or molar amount. Set a vessel size, enter mixture parts and follow a phase link to inspect that gas at the calculated conditions. |
+| **Rocket Planner** · `/rockets` | Configure a shuttle, orbital deployment, survey, mining or custom build. Order sections, fit equipment and review warnings. Open **Build list** for printing costs or **Export plan** for a text checklist. Each mission keeps a separate local save. |
+| **IC10 Simulator** · `/ic10` | Write IC10, attach devices and run or step through code. The editor uses the [Stationeers Code Simulator](https://github.com/Stationeers-ic/stationeers-code-simulator) with its own local saves. |
+
+## Run with Docker
+
+A regular checkout includes the IC10 source. You need Docker with the Compose plugin. No game installation, database or API key is required.
+
+```sh
+git clone https://github.com/blueflame567/stationeers-helper.git
+cd stationeers-helper
+docker compose up --build -d
+docker compose ps
+```
+
+Open [localhost on port 8080](http://localhost:8080). [The health endpoint](http://localhost:8080/health) returns `ok`. Set `PORT=80` in a local `.env` file to use port 80, or set `PORT=127.0.0.1:8080` to listen only on the host. Place a TLS reverse proxy in front of the service for an HTTPS deployment.
+
+```sh
+docker compose stop
+docker compose start
+```
+
+The image builds with Node 24 and serves static files through Nginx. Document requests revalidate on reload. Fingerprinted bundles can be cached. After an upgrade, reload an already-open tab to see the new version.
+
+Plans and simulator saves live in browser storage for the current origin. A different browser, hostname, protocol or port has separate storage. Export anything you need to keep before clearing site data. The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other three tools work entirely from this server.
+
+## Develop and verify
+
+Use Node 24 and npm. The first development start builds the separate Vue simulator in an ignored staging directory. The React workspace then starts through Vite.
+
+```sh
+npm ci
+npm run dev
+```
+
+```sh
+npm run check
+npm test
+npm run build
+npx playwright install --only-shell chromium
+npm run test:ui
+```
+
+The browser suite starts a local preview by default. Set `TEST_URL` to a running deployment to exercise the same flows there. Tests use isolated browser contexts. CI builds the Docker image and runs the suite on every push and pull request.
+
+Run `npm run simulator` to rebuild the editor after changing its integration. The upstream source lives in [vendor/ic10](vendor/ic10) at [0652526](https://github.com/Stationeers-ic/stationeers-code-simulator/commit/065252655f63604db887211088a3fb2d045b96d1). The [MIT notice](vendor/ic10/LICENSE) also ships at `/simulator/LICENSE.txt`. [The build script](scripts/ic10.mjs) adapts routing, layout and local saves, and leaves out the upstream analytics and social embeds. The pinned interpreter may lack newer game instructions.
+
+## Project guide
+
+- [Issue rules and contributions](CONTRIBUTING.md)
+- [Mechanics, source notes and update procedure](docs/game-data.md)
+- [Implementation plan](PLAN.md) and [roadmap](ROADMAP.md)
+- [Repository conventions](AGENTS.md)
+
+Stationeers and its game content belong to their respective owners. This project ships no game installation, save files or executable game code.
