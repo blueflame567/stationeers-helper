@@ -15,7 +15,14 @@ import {
   Zap,
 } from "lucide-react"
 import CompareSelect from "./CompareSelect"
-import { boiling, chartExtent, phaseAt, substances, type Substance } from "../physics/substances"
+import {
+  boiling,
+  chartExtent,
+  phaseAt,
+  saturation,
+  substances,
+  type Substance,
+} from "../physics/substances"
 import {
   displayPressure,
   displayTemp,
@@ -326,25 +333,45 @@ export default function PhasePage() {
                   <ParticleBox phase={phase} />
                 </div>
               )}
-              <div className="boiling">
-                <span>
-                  <Waves size={16} />
-                  Boiling point
-                </span>
-                <strong>
-                  {boil === null ? "Below min. pressure" : fmt(displayTemp(boil, tUnit)) + " " + tUnit}
-                </strong>
+              <div className="thresholds">
+                <div className="boiling">
+                  <span>
+                    <Waves size={16} />
+                    Boiling point
+                  </span>
+                  <strong>
+                    {boil === null ? "Below min. pressure" : fmt(displayTemp(boil, tUnit)) + " " + tUnit}
+                  </strong>
+                </div>
+                <div className="boiling">
+                  <span>
+                    <Gauge size={16} />
+                    Vapor pressure
+                  </span>
+                  <strong>
+                    {k < s.freeze
+                      ? "Below freezing"
+                      : k > s.critical
+                        ? "Above liquid limit"
+                        : fmt(displayPressure(saturation(s, k), pUnit), pUnit === "kPa" ? 3 : 6) +
+                          " " +
+                          pUnit}
+                  </strong>
+                </div>
               </div>
             </>
           )}
         </section>
       </div>
-      {s.liquidOnly && (
-        <p className="notice">
-          This liquid has no matching gas. The gas region shows where evaporation occurs. The resulting
-          gas has a different composition.
-        </p>
-      )}
+      {selected
+        .filter((a) => a.liquidOnly)
+        .map((a) => (
+          <p key={a.id} className="notice">
+            {a.name} evaporates into{" "}
+            {a.id === "alcohol" ? "methane" : a.id === "salt" ? "pollutant" : "steam"}. Its curve
+            describes evaporation only.
+          </p>
+        ))}
       {!empty && <Properties {...{ s, tUnit, pUnit }} />}
     </>
   )

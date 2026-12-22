@@ -128,7 +128,11 @@
 }
 .probe {
   padding: 24px;
-  gap: 25px;
+  gap: 21px;
+}
+.thresholds {
+  display: grid;
+  gap: 17px;
 }
 .probe .between {
   padding-bottom: 19px;

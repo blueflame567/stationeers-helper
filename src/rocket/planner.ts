@@ -140,7 +140,11 @@ export function isPlan(input: unknown): input is Plan {
         d.items &&
         Object.entries(d.items).every(
           ([id, count]) =>
-            Object.hasOwn(equipment, id) && Number.isInteger(count) && count! >= 0 && count! <= 99,
+            Object.hasOwn(equipment, id) &&
+            typeof count === "number" &&
+            Number.isInteger(count) &&
+            count >= 0 &&
+            count <= 99,
         ),
     )
   )
