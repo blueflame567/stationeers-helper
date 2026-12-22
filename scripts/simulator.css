@@ -58,9 +58,9 @@
 #tour-headers > .p-inputgroup > * {
   flex-shrink: 0;
 }
-@media (min-width: 1150px) {
+@media (min-width: 820px) {
   #app .ic10-container:has(#tour-devises .p-card) {
-    grid-template-columns: minmax(0, 1fr) clamp(330px, 27vw, 510px);
+    grid-template-columns: minmax(0, 1fr) clamp(285px, 29vw, 510px);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "control control" "code bottom";
   }
@@ -125,7 +125,7 @@
 #tour-headers > .p-inputgroup {
   scrollbar-width: thin;
 }
-@media (max-width: 1149px) {
+@media (max-width: 819px) {
   #tour-devises {
     max-height: 32vh;
   }
