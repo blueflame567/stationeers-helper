@@ -43,6 +43,8 @@ writeFileSync(
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IC10 Simulator</title></head><body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>',
 )
 patch("src/router.ts", "createWebHistory()", "createWebHistory(import.meta.env.BASE_URL)")
+copyFileSync("scripts/simulator.css", staging + "/src/host.css")
+patch("src/main.ts", 'import "./style.scss"', 'import "./style.scss"\nimport "./host.css"')
 patch("src/components/InstructionsBar.vue", "v-model:position", ":position")
 patch("src/App.vue", /<SocialButtons\s*\/>/, "")
 patch("src/ui/AddDevice.vue", "/public/icons/", "/icons/")

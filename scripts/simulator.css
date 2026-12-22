@@ -1,0 +1,135 @@
+/* Keep upstream controls and splitters usable within the host's full-bleed frame. */
+#app {
+  max-width: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 0 14px;
+}
+#app > main {
+  flex: 1;
+  min-height: 0;
+}
+#app .ic10-container {
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "control" "code" "bottom";
+}
+#tour-code-ic10,
+.p-splitter-panel {
+  min-height: 0;
+  min-width: 0;
+}
+.p-splitter-panel:has(> .register) {
+  overflow: auto;
+}
+#tour-devises {
+  overflow: auto;
+  max-height: 38vh;
+}
+#app .p-menubar {
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0;
+}
+#app .register {
+  padding: 0 10px;
+}
+#app .register h3 {
+  font-size: 15px;
+}
+#app footer {
+  padding: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+#tour-headers {
+  gap: 4px;
+  padding-bottom: 4px;
+}
+#tour-headers > .p-inputgroup {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+#tour-headers > .p-inputgroup > * {
+  flex-shrink: 0;
+}
+@media (min-width: 1150px) {
+  #app .ic10-container:has(#tour-devises .p-card) {
+    grid-template-columns: minmax(0, 1fr) clamp(330px, 27vw, 510px);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "control control" "code bottom";
+  }
+  #tour-devises {
+    max-height: none;
+  }
+  #tour-devises .p-card {
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 800px) {
+  #app {
+    padding: 0 6px;
+  }
+  #hashConverter {
+    display: none;
+  }
+  #app .register {
+    padding: 0 2px;
+  }
+  #app .register .p-inputgroup-addon {
+    min-width: 23px;
+    padding: 2px;
+  }
+  #app .register input {
+    min-width: 0;
+    padding: 4px;
+  }
+  #app footer {
+    display: none;
+  }
+  #app .register h3 {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
+#tour-devises > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-content: start;
+}
+#tour-devises > div > div {
+  width: 100%;
+  min-width: 0;
+}
+#tour-devises .p-card-body {
+  padding: 12px;
+}
+#tour-devises .p-tabview-panels {
+  padding: 10px 0;
+}
+#tour-devises .p-tabview-nav-link {
+  padding: 12px;
+}
+#tour-devises .p-inputtext {
+  min-width: 0;
+}
+#tour-devises .p-card-subtitle {
+  overflow-wrap: anywhere;
+}
+#tour-headers > .p-inputgroup {
+  scrollbar-width: thin;
+}
+@media (max-width: 1149px) {
+  #tour-devises {
+    max-height: 32vh;
+  }
+  #tour-code-ic10 > .p-splitter {
+    min-height: 0;
+  }
+}

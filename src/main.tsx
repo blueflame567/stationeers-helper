@@ -12,9 +12,6 @@ const repository = "https://github.com/blueflame567/stationeers-helper"
 
 function SimulatorPage(){
   return <section className="simulator">
-    <div className="sim-links"><a href="https://github.com/Stationeers-ic/stationeers-code-simulator" target="_blank" rel="noreferrer">Stationeers Code Simulator <ExternalLink size={14}/></a>
-    <a href="/simulator/LICENSE.txt" target="_blank" rel="noreferrer">MIT license</a>
-    <a href="/simulator/" target="_blank" rel="noreferrer">Open full screen <ExternalLink size={14}/></a></div>
     <iframe title="IC10 code simulator" src={"/simulator/"+location.hash} allow="clipboard-write" />
   </section>
 }
@@ -35,7 +32,7 @@ function App(){
       <nav>{pages.map(({href,title,Icon})=><a key={href} href={href} aria-current={href===current.href?"page":undefined}><Icon size={18}/>{title}</a>)}</nav>
       <div className="nav-actions"><button className="icon" title="About and sources" aria-label="About and sources" onClick={()=>info.current?.showModal()}><CircleHelp/></button><a className="icon" href={repository} target="_blank" rel="noreferrer" title="GitHub repository" aria-label="GitHub repository"><Github/></a></div>
     </div></header>
-    <main className="wrap">
+    <main className={current.href==="/ic10"?"full-frame":"wrap"}>
       {current.description && <div className="heading"><div><h1>{current.title}</h1><p>{current.description}</p></div>
         <button className="version" onClick={()=>info.current?.showModal()}><Database size={15}/>Game data <span>v{gameBuild}</span></button>
       </div>}
@@ -50,6 +47,8 @@ function App(){
         <a href="https://steamcommunity.com/app/544550/announcements/" target="_blank" rel="noreferrer">Stationeers release notes <ExternalLink size={15}/></a>
         <a href={repository+"/blob/main/docs/game-data.md"} target="_blank" rel="noreferrer">Formulas and data notes <ExternalLink size={15}/></a>
         <a href="https://github.com/Stationeers-ic/stationeers-code-simulator" target="_blank" rel="noreferrer">IC10 simulator by Stationeers Ic10 and IcX <ExternalLink size={15}/></a>
+        <a href="/simulator/LICENSE.txt" target="_blank" rel="noreferrer">IC10 license <ExternalLink size={15}/></a>
+        <a href="/simulator/" target="_blank" rel="noreferrer">Open standalone simulator <ExternalLink size={15}/></a>
       </div>
     </dialog>
   </>
