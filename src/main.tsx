@@ -1,0 +1,56 @@
+import { createRoot } from "react-dom/client"
+import { useRef } from "react"
+import { ChartSpline, Cpu, Github, CircleHelp, Database, X, ExternalLink } from "lucide-react"
+import "@fontsource-variable/inter/index.css"
+import "@fontsource-variable/jetbrains-mono/index.css"
+import "./style.css"
+import PhasePage from "./phase/PhasePage"
+import { gameBuild } from "./physics/substances"
+
+const repository = "https://github.com/blueflame567/stationeers-helper"
+
+function SimulatorPage(){
+  return <section className="simulator">
+    <div className="sim-links"><a href="https://github.com/Stationeers-ic/stationeers-code-simulator" target="_blank" rel="noreferrer">Stationeers Code Simulator <ExternalLink size={14}/></a>
+    <a href="/simulator/LICENSE.txt" target="_blank" rel="noreferrer">MIT license</a>
+    <a href="/simulator/" target="_blank" rel="noreferrer">Open full screen <ExternalLink size={14}/></a></div>
+    <iframe title="IC10 code simulator" src={"/simulator/"+location.hash} allow="clipboard-write" />
+  </section>
+}
+const pages = [
+  {href:"/", title:"Phase Diagram", Icon:ChartSpline, Page:PhasePage, description:"Explore how temperature and pressure affect the state of each substance."},
+  {href:"/ic10",title:"IC10 Simulator", Icon:Cpu, Page:SimulatorPage, description:""}
+]
+const current = pages.find(p=>p.href === location.pathname.replace(/\/$/,"")) ?? pages[0]
+document.title = current.title+" · Stationeers Helper"
+
+function App(){
+  const info = useRef<HTMLDialogElement>(null)
+  const {Page} = current
+  return <>
+    <header className="top"><div className="wrap top-inner">
+      <a className="brand" href="/"><img src="/mark.svg" alt="" width="36" height="36"/><span>Stationeers <b>Helper</b></span></a>
+      <nav>{pages.map(({href,title,Icon})=><a key={href} href={href} aria-current={href===current.href?"page":undefined}><Icon size={18}/>{title}</a>)}</nav>
+      <div className="nav-actions"><button className="icon" title="About and sources" aria-label="About and sources" onClick={()=>info.current?.showModal()}><CircleHelp/></button><a className="icon" href={repository} target="_blank" rel="noreferrer" title="GitHub repository" aria-label="GitHub repository"><Github/></a></div>
+    </div></header>
+    <main className="wrap">
+      {current.description && <div className="heading"><div><h1>{current.title}</h1><p>{current.description}</p></div>
+        <button className="version" onClick={()=>info.current?.showModal()}><Database size={15}/>Game data <span>v{gameBuild}</span></button>
+      </div>}
+      <Page/>
+    </main>
+    <dialog ref={info} onClick={e=>{if (e.target===info.current) info.current?.close()}}>
+      <div className="dialog-content">
+        <div className="between"><h2>Game data & sources</h2><button className="icon" aria-label="Close" onClick={()=>info.current?.close()}><X/></button></div>
+        <p>Stationeers Helper is an independent companion for the Low Orbit update, build {gameBuild}.</p>
+        <p>The phase curves use the game’s evaporation coefficients, pressure limits and freezing points. The probe shows the regions in Stationpedia. Actual phase changes exchange heat over time.</p>
+        <p>Rocket kit costs come from the Rocket Manufactory recipes. Check clearances, plumbing, pressure and power in game before launch.</p>
+        <a href="https://steamcommunity.com/app/544550/announcements/" target="_blank" rel="noreferrer">Stationeers release notes <ExternalLink size={15}/></a>
+        <a href={repository+"/blob/main/docs/game-data.md"} target="_blank" rel="noreferrer">Formulas and data notes <ExternalLink size={15}/></a>
+        <a href="https://github.com/Stationeers-ic/stationeers-code-simulator" target="_blank" rel="noreferrer">IC10 simulator by Stationeers Ic10 and IcX <ExternalLink size={15}/></a>
+      </div>
+    </dialog>
+  </>
+}
+createRoot(document.getElementById("root")!).render(<App/>)
+
