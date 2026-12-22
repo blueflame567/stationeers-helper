@@ -1,0 +1,6 @@
+vendor/
+dist/
+.ic10/
+public/simulator/
+package-lock.json
+scripts/ic10-lock.json
