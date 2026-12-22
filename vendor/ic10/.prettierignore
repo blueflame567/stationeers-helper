@@ -1,0 +1,12 @@
+.git
+.github
+.vscode
+.svn
+.hg
+node_modules
+dist/
+build/
+out/
+src/locales/
+src/languages.json
+package-lock.json
