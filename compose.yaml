@@ -1,0 +1,10 @@
+name: stationeers-helper
+services:
+  web:
+    build: .
+    image: stationeers-helper:${TAG:-local}
+    ports:
+      - "${PORT:-8080}:8080"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true

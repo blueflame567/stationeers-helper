@@ -1,0 +1,9 @@
+.git
+node_modules
+.ic10
+dist
+public/simulator
+.env*
+test-results
+playwright-report
+**/*.log
