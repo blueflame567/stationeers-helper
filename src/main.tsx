@@ -1,10 +1,11 @@
 import { createRoot } from "react-dom/client"
 import { useRef } from "react"
-import { ChartSpline, Cpu, Github, CircleHelp, Database, X, ExternalLink } from "lucide-react"
+import { ChartSpline, Calculator, Cpu, Github, CircleHelp, Database, X, ExternalLink } from "lucide-react"
 import "@fontsource-variable/inter/index.css"
 import "@fontsource-variable/jetbrains-mono/index.css"
 import "./style.css"
 import PhasePage from "./phase/PhasePage"
+import GasPage from "./gas/GasPage"
 import { gameBuild } from "./physics/substances"
 
 const repository = "https://github.com/blueflame567/stationeers-helper"
@@ -19,6 +20,7 @@ function SimulatorPage(){
 }
 const pages = [
   {href:"/", title:"Phase Diagram", Icon:ChartSpline, Page:PhasePage, description:"Explore how temperature and pressure affect the state of each substance."},
+  {href:"/gas", title:"Gas Calculator", Icon:Calculator, Page:GasPage, description:"Solve the ideal gas law and check the composition of a gas mixture."},
   {href:"/ic10",title:"IC10 Simulator", Icon:Cpu, Page:SimulatorPage, description:""}
 ]
 const current = pages.find(p=>p.href === location.pathname.replace(/\/$/,"")) ?? pages[0]

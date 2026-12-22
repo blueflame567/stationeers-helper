@@ -1,0 +1,232 @@
+.gas-layout {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.9fr) minmax(0, 1.65fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.gas-law,
+.mixture {
+  padding: 24px;
+}
+.gas-law {
+  display: grid;
+  gap: 22px;
+}
+.target {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.target select {
+  min-width: 55%;
+}
+.volume-preset {
+  font-size: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mint);
+  margin-bottom: 10px;
+}
+.volume-preset option {
+  background: var(--card);
+  color: white;
+}
+.answer {
+  background: #162b26;
+  border: 1px solid #255447;
+  border-radius: 9px;
+  padding: 16px 18px;
+  color: var(--sub);
+  font-size: 12px;
+}
+.answer h3 {
+  color: #daebe7;
+}
+.answer output {
+  display: block;
+  font: 580 27px var(--mono);
+  letter-spacing: -1px;
+  color: var(--mint);
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.answer output small {
+  font-size: 18px;
+  letter-spacing: 0;
+}
+.mixture p {
+  font-size: 13px;
+  margin: 16px 0;
+}
+.composition-bar {
+  display: flex;
+  overflow: hidden;
+  background: #111;
+  height: 13px;
+  border-radius: 4px;
+  margin: 22px 0 27px;
+  gap: 2px;
+}
+.mix-row {
+  display: grid;
+  grid-template-columns: minmax(145px, 1.5fr) minmax(62px, 0.66fr) 0.7fr 1.1fr 1.3fr 26px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  font: 13px var(--mono);
+}
+.mix-row > span {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.mix-row .icon,
+.mix-row .icon svg {
+  width: 17px;
+  justify-self: end;
+}
+.mix-row .numeric {
+  min-height: 38px;
+  padding: 7px 8px;
+}
+.mix-row .numeric input {
+  font-size: 13px;
+}
+.mix-head {
+  font:
+    12px "Inter Variable",
+    sans-serif;
+  color: var(--sub);
+  padding: 0 0 12px;
+}
+.mix-head span:first-child,
+.mix-head span:nth-child(2) {
+  text-align: left;
+}
+.ingredient {
+  font:
+    13px "Inter Variable",
+    sans-serif;
+  min-width: 0;
+}
+.choose-gas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.choose-gas i {
+  height: 9px;
+  width: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.ingredient select {
+  background: var(--card);
+  padding: 3px 0;
+  border: none;
+  font-weight: 550;
+  width: 100%;
+  font-size: 13px;
+}
+.ingredient a,
+.ingredient span {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 12px;
+  margin: 4px 0 0 19px;
+}
+.add-gas {
+  margin: 17px 0 32px;
+}
+.mixture-energy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 21px;
+}
+.mixture-energy svg {
+  color: #ecc365;
+}
+.mixture-energy strong {
+  font: 500 16px var(--mono);
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+.mixture p.mix-note {
+  margin-bottom: 0;
+}
+@media (max-width: 1110px) {
+  .gas-law,
+  .mixture {
+    padding: 18px;
+  }
+  .mix-row {
+    gap: 6px;
+    font-size: 12px;
+    grid-template-columns: minmax(130px, 1.4fr) 58px 0.7fr 1.1fr 1.3fr 20px;
+  }
+}
+@media (max-width: 965px) {
+  .gas-layout {
+    grid-template-columns: 1fr;
+  }
+  .gas-law {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gas-law > .between,
+  .gas-law .answer {
+    grid-column: 1/-1;
+  }
+  .target {
+    padding: 0;
+    border: 0;
+  }
+}
+@media (max-width: 680px) {
+  .gas-law {
+    display: flex;
+    flex-direction: column;
+  }
+  .mix-row {
+    grid-template-columns: minmax(100px, 1fr) 72px 60px 20px;
+    gap: 10px;
+  }
+  .mix-row > span:nth-child(4),
+  .mix-row > span:nth-child(5) {
+    font-size: 11px;
+    grid-row: 2;
+    text-align: left;
+  }
+  .mix-row > span:nth-child(5) {
+    grid-column: span 2;
+  }
+  .mix-head span:nth-child(n + 4) {
+    display: none;
+  }
+  .mix-row button {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .mixture > .between {
+    flex-wrap: wrap;
+  }
+  .mixture select {
+    font-size: 12px;
+  }
+  .mixture h2 {
+    gap: 6px;
+  }
+  .mixture-energy strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 390px) {
+  .mix-row {
+    grid-template-columns: minmax(94px, 1fr) 53px 52px 16px;
+    gap: 7px;
+  }
+}
