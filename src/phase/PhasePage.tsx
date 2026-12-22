@@ -5,7 +5,10 @@ import {
   FlaskConical,
   Gauge,
   Maximize2,
+  Minus,
   Minimize2,
+  Plus,
+  ZoomIn,
   MousePointer2,
   RotateCcw,
   Snowflake,
@@ -15,6 +18,7 @@ import {
   Zap,
 } from "lucide-react"
 import CompareSelect from "./CompareSelect"
+import { axisWindow, fit, type Zoom } from "./axes"
 import {
   boiling,
   chartExtent,
@@ -36,6 +40,39 @@ import {
 import { Numeric, Range, Segments } from "../shared"
 import Chart, { phases, type Point, type Scale } from "./Chart"
 import "./phase.css"
+
+function ZoomControl({
+  label,
+  zoom,
+  value,
+  change,
+}: {
+  label: string
+  zoom: Zoom
+  value: number
+  change: (z: Zoom) => void
+}) {
+  return (
+    <div role="group" aria-label={label + " zoom"} className="zoom-control">
+      <span>{label}</span>
+      <button
+        disabled={zoom.factor === 1}
+        onClick={() => change({ center: value, factor: zoom.factor / 2 })}
+        aria-label={"Zoom out " + label}
+      >
+        <Minus size={15} />
+      </button>
+      <output>{zoom.factor}×</output>
+      <button
+        disabled={zoom.factor === 64}
+        onClick={() => change({ center: value, factor: zoom.factor * 2 })}
+        aria-label={"Zoom in " + label}
+      >
+        <Plus size={15} />
+      </button>
+    </div>
+  )
+}
 
 function ParticleBox({ phase }: { phase: keyof typeof phases }) {
   const points =
@@ -146,6 +183,13 @@ export default function PhasePage() {
   const [pUnit, setPressure] = useState<PressureUnit>("kPa")
   const [scale, setScale] = useState<Scale>(point.p < 1 ? "Linear" : "Log")
   const [expanded, setExpanded] = useState(false)
+  const [showZoom, setShowZoom] = useState(false)
+  const [xZoom, setXZoom] = useState(fit)
+  const [yZoom, setYZoom] = useState(fit)
+  function fitAxes() {
+    setXZoom(fit)
+    setYZoom(fit)
+  }
   useEffect(() => {
     if (!expanded) return
     function key(e: KeyboardEvent) {
@@ -165,6 +209,8 @@ export default function PhasePage() {
     scale === "Log"
       ? Math.max(60000, 10 ** Math.ceil(Math.log10(p || 1)))
       : Math.max(linearBase, Math.ceil(p / 1000) * 1000)
+  const tempAxis = axisWindow(maxK, k, xZoom)
+  const pressureAxis = axisWindow(maxP, p, yZoom, scale === "Log")
   const temperature = (n: number) => setPoint({ ...point, k: round(kelvin(n, tUnit), 6) })
   const pressure = (n: number) => {
     const next = pressureKPa(n, pUnit)
@@ -172,6 +218,7 @@ export default function PhasePage() {
     setPoint({ ...point, p: next })
   }
   function reset() {
+    fitAxes()
     setPoint(defaults)
     setScale("Log")
     setTemp("K")
@@ -182,7 +229,13 @@ export default function PhasePage() {
       <div className={"phase-layout" + (expanded ? " expanded" : "")}>
         <section className="panel diagram">
           <div className="chart-top between">
-            <CompareSelect selected={selected} change={setSelected} />
+            <CompareSelect
+              selected={selected}
+              change={(next) => {
+                setSelected(next)
+                fitAxes()
+              }}
+            />
             <div className="chart-actions">
               <Segments<Scale>
                 label="Pressure scale"
@@ -195,6 +248,16 @@ export default function PhasePage() {
               />
               <button
                 className="icon outlined"
+                title="Axis zoom"
+                aria-label="Axis zoom"
+                aria-expanded={showZoom}
+                aria-pressed={xZoom.factor > 1 || yZoom.factor > 1}
+                onClick={() => setShowZoom(!showZoom)}
+              >
+                <ZoomIn />
+              </button>
+              <button
+                className="icon outlined"
                 title={expanded ? "Exit expanded view" : "Expand chart"}
                 aria-label={expanded ? "Exit expanded view" : "Expand chart"}
                 onClick={() => setExpanded(!expanded)}
@@ -203,6 +266,16 @@ export default function PhasePage() {
               </button>
             </div>
           </div>
+          {showZoom && (
+            <div className="zoom-tools">
+              <ZoomControl label="X" zoom={xZoom} value={k} change={setXZoom} />
+              <ZoomControl label="Y" zoom={yZoom} value={p} change={setYZoom} />
+              <button className="text-action" onClick={fitAxes}>
+                <RotateCcw size={14} />
+                Fit
+              </button>
+            </div>
+          )}
           {empty ? (
             <div className="plot empty-plot">
               <FlaskConical size={36} />
@@ -214,7 +287,10 @@ export default function PhasePage() {
             </div>
           ) : (
             <>
-              <Chart {...{ s, selected, point, maxK, maxP, tUnit, pUnit, scale }} onChange={setPoint} />
+              <Chart
+                {...{ s, selected, point, tempAxis, pressureAxis, tUnit, pUnit, scale }}
+                onChange={setPoint}
+              />
               <div className="chart-footer between">
                 {comparing ? (
                   <div className="legend">

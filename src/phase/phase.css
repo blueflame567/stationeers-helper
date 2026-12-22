@@ -530,3 +530,61 @@ body:has(.expanded) {
 .empty-plot h2 {
   color: var(--fg);
 }
+
+.chart-actions .icon:is([aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--mint);
+  background: var(--mint-bg);
+  border-color: #2b6657;
+}
+.zoom-tools,
+.zoom-control {
+  display: flex;
+  align-items: center;
+}
+.zoom-tools {
+  justify-content: flex-end;
+  padding: 0 23px 12px;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.zoom-control {
+  gap: 7px;
+  font: 12px var(--mono);
+  color: var(--sub);
+}
+.zoom-control output {
+  text-align: center;
+  min-width: 24px;
+  color: var(--fg);
+}
+.zoom-control button {
+  width: 28px;
+  height: 28px;
+  background: #22272e;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 620px) {
+  .zoom-tools {
+    justify-content: space-evenly;
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  .zoom-control {
+    gap: 3px;
+  }
+  .chart-top .icon.outlined {
+    width: 30px;
+  }
+  .chart-actions .segments button {
+    padding-inline: 5px;
+  }
+  .chart-top .compare-select {
+    max-width: calc(100% - 156px);
+  }
+}
+@media (max-width: 360px) {
+  .chart-top .symbol {
+    display: none;
+  }
+}

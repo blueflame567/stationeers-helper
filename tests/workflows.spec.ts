@@ -31,6 +31,26 @@ test("move the probe, compare gases, select all or none and restore one", async 
   await page.keyboard.press("Escape")
   await expect(page.getByRole("button", { name: "Expand chart" })).toBeVisible()
 })
+test("axis zoom affects only its chosen scale and keeps the physical probe", async ({ page }) => {
+  await page.goto("/")
+  const x = page.locator(".ticks text[text-anchor=middle]"),
+    y = page.locator(".ticks text[text-anchor=end]")
+  await expect(x.first()).toBeVisible()
+  await page.getByRole("button", { name: "Axis zoom" }).click()
+  const initialX = await x.allTextContents(),
+    initialY = await y.allTextContents()
+  await page.getByRole("button", { name: "Zoom in X" }).click()
+  await expect(x).not.toHaveText(initialX)
+  await expect(y).toHaveText(initialY)
+  const zoomX = await x.allTextContents()
+  await page.getByRole("button", { name: "Zoom in Y" }).click()
+  await expect(x).toHaveText(zoomX)
+  await expect(y).not.toHaveText(initialY)
+  await expect(page.getByRole("spinbutton", { name: "Temperature" })).toHaveValue("140")
+  await page.getByRole("button", { name: "Fit", exact: true }).click()
+  await expect(x).toHaveText(initialX)
+  await expect(y).toHaveText(initialY)
+})
 test("gas calculation and phase link", async ({ page }) => {
   await page.goto("/gas")
   await expect(page.locator(".answer output")).toContainText("249.42906")

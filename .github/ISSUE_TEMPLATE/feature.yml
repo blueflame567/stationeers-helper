@@ -1,6 +1,7 @@
 name: Feature request
 description: Suggest one improvement to a tool.
 title: "[Feature] "
+labels: ["enhancement"]
 body:
   - type: input
     id: tool

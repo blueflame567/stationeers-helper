@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react"
 import { Droplets, Snowflake, Wind } from "lucide-react"
 import { armstrong, saturation, type Substance } from "../physics/substances"
+import { linearTicks, pressureTicks, type Axis } from "./axes"
 import {
   displayPressure,
   displayTemp,
@@ -19,15 +20,25 @@ type Props = {
   selected: Substance[]
   point: Point
   onChange: (next: Point) => void
-  maxK: number
-  maxP: number
+  tempAxis: Axis
+  pressureAxis: Axis
   scale: Scale
   tUnit: TempUnit
   pUnit: PressureUnit
 }
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v))
 
-export default function Chart({ s, selected, point, onChange, maxK, maxP, scale, tUnit, pUnit }: Props) {
+export default function Chart({
+  s,
+  selected,
+  point,
+  onChange,
+  tempAxis,
+  pressureAxis,
+  scale,
+  tUnit,
+  pUnit,
+}: Props) {
   const comparing = selected.length > 1
   const holder = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 800, h: 400 })
@@ -48,9 +59,11 @@ export default function Chart({ s, selected, point, onChange, maxK, maxP, scale,
   const width = right - left,
     height = bottom - top
   const log = scale === "Log"
-  const minP = log ? 1 : 0
-  const x = (k: number) => left + (k / maxK) * width
-  const y = (p: number) => bottom - height * (log ? Math.log(Math.max(1, p)) / Math.log(maxP) : p / maxP)
+  const { min: minK, max: maxK } = tempAxis
+  const { min: minP, max: maxP } = pressureAxis
+  const zoomed = tempAxis.zoom !== 1 || pressureAxis.zoom !== 1
+  const x = (k: number) => left + tempAxis.fraction(k) * width
+  const y = (p: number) => bottom - height * pressureAxis.fraction(p)
   const freezeX = x(s.freeze),
     critX = x(s.critical),
     minY = y(armstrong),
@@ -61,38 +74,21 @@ export default function Chart({ s, selected, point, onChange, maxK, maxP, scale,
       return [x(k), y(saturation(a, k))].join(",")
     }).join(" ")
   const curve = curveFor(s)
-  const nx = small ? 4 : 9
-  const xStep =
-    [
-      1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000, 1500,
-      2000, 2500, 5000, 10000,
-    ].find((n) => n >= maxK / nx) ?? maxK / 4
-  const firstK = tUnit === "K" ? 0 : 273.15 + Math.ceil(-273.15 / xStep) * xStep
-  const xTicks = Array.from(
-    { length: Math.max(0, 1 + Math.floor((maxK - firstK) / xStep)) },
-    (_, i) => i * xStep + firstK,
-  )
-  const yTicks = log
-    ? [
-        1,
-        10,
-        100,
-        1000,
-        10000,
-        60000,
-        ...[1e5, 1e6, 1e7, 1e8, 1e9].filter(
-          (v) => v > 60000 && v <= maxP && Math.abs(y(v) - y(60000)) > 24,
-        ),
-      ]
-    : Array.from({ length: 7 }, (_, i) => (maxP * i) / 6)
+  const offset = tUnit === "K" ? 0 : 273.15
+  const xTicks = linearTicks(minK - offset, maxK - offset, small ? 4 : 9).map((v) => v + offset)
+  const yTicks = pressureTicks(pressureAxis, log)
   const px = x(point.k),
     py = y(point.p)
   function pointer(e: PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect()
     const frac = clamp((bottom - (e.clientY - rect.top)) / height, 0, 1)
     return {
-      k: round(clamp((e.clientX - rect.left - left) / width, 0, 1) * maxK, 2),
-      p: round(log ? maxP ** frac : maxP * frac, 3),
+      k: clamp(
+        round(tempAxis.value(clamp((e.clientX - rect.left - left) / width, 0, 1)), 3),
+        minK,
+        maxK,
+      ),
+      p: clamp(round(pressureAxis.value(frac), 5), minP, maxP),
     }
   }
   const label = (name: keyof typeof phases, cx: number, cy: number) => {
@@ -142,8 +138,12 @@ export default function Chart({ s, selected, point, onChange, maxK, maxP, scale,
           const dx = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0
           const dy = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0
           onChange({
-            k: clamp(point.k + factor * dx, 0, maxK),
-            p: clamp(log ? point.p * 10 ** (dy * factor * 0.02) : point.p + dy * factor, minP, maxP),
+            k: clamp(point.k + (factor * dx) / tempAxis.zoom, minK, maxK),
+            p: clamp(
+              log ? point.p * 10 ** ((dy * factor * 0.02) / pressureAxis.zoom) : point.p + dy * factor,
+              minP,
+              maxP,
+            ),
           })
         }}
         onPointerDown={(e) => {
@@ -196,7 +196,13 @@ export default function Chart({ s, selected, point, onChange, maxK, maxP, scale,
                 "Z",
               ].join(" ")}
             />
-            <rect x={left} y={top} width={freezeX - left} height={minY - top} fill="url(#Solid)" />
+            <rect
+              x={left}
+              y={top}
+              width={Math.max(0, freezeX - left)}
+              height={Math.max(0, minY - top)}
+              fill="url(#Solid)"
+            />
             <path fill="url(#Liquid)" d={["M", freezeX, top, "L", curve, critX, top, "Z"].join(" ")} />
           </g>
           {xTicks.map((k) => (
@@ -245,12 +251,14 @@ export default function Chart({ s, selected, point, onChange, maxK, maxP, scale,
                   strokeWidth="2"
                 />
               ))}
-              {freezeX - left > (small ? 37 : 55) &&
+              {!zoomed &&
+                freezeX - left > (small ? 37 : 55) &&
                 label("Solid", (left + freezeX) / 2, top + height * 0.39)}
-              {critX - freezeX > (small ? 40 : 57) &&
+              {!zoomed &&
+                critX - freezeX > (small ? 40 : 57) &&
                 liquidY > top + 21 &&
                 label("Liquid", liquidX, liquidY)}
-              {label("Gas", gasX, gasY)}
+              {!zoomed && label("Gas", gasX, gasY)}
             </>
           )}
           {hover && (
@@ -273,12 +281,12 @@ export default function Chart({ s, selected, point, onChange, maxK, maxP, scale,
         <g className="ticks">
           {xTicks.map((k) => (
             <text x={x(k)} y={bottom + 21} key={k} textAnchor="middle">
-              {fmt(displayTemp(k, tUnit), 1)}
+              {fmt(round(displayTemp(k, tUnit), 3), 3)}
             </text>
           ))}
           {yTicks.map((p) => (
             <text x={left - 9} y={y(p) + 4} key={p} textAnchor="end">
-              {fmt(displayPressure(p, pUnit), pUnit === "kPa" ? 0 : 3)}
+              {fmt(displayPressure(p, pUnit), pUnit === "kPa" ? 3 : 6)}
             </text>
           ))}
         </g>

@@ -9,6 +9,8 @@ An independent, self-hosted workbench for Stationeers. The current reference is 
 | **Rocket Planner** · `/rockets` | Configure a shuttle, orbital deployment, survey, mining or custom build. Order sections, fit equipment and review warnings. Open **Build list** for printing costs or **Export plan** for a text checklist. Each mission keeps a separate local save. |
 | **IC10 Simulator** · `/ic10` | Write IC10, attach devices and run or step through code. The editor uses the [Stationeers Code Simulator](https://github.com/Stationeers-ic/stationeers-code-simulator) with its own local saves. |
 
+Use the magnifying glass on the diagram to zoom the temperature (X) and pressure (Y) axes independently, up to 64× around the probe. **Fit** restores the full view.
+
 ## Run with Docker
 
 A regular checkout includes the IC10 source. You need Docker with the Compose plugin. No game installation, database or API key is required.

@@ -9,6 +9,8 @@
 5. Remove credentials, addresses, private saves and personal information from screenshots and logs. Do not upload game binaries or proprietary assets. Keep discussion focused on the software.
 6. For feature requests, describe the play scenario and how to test the result. Reports that need more information may remain open pending a reproducible example.
 
+The bug template applies the `bug` label. Feature requests receive `enhancement`.
+
 ## Resolving reports
 
 Reproduce the issue, add a regression check where practical and verify the affected workflow. Reference the issue in a focused commit or pull request. Close a resolved report after verification and link duplicates to their existing report. Reopen a report if the same steps still fail on the current release.

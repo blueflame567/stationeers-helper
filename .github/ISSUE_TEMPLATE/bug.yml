@@ -1,6 +1,7 @@
 name: Bug or incorrect game value
 description: Report a calculation, interface or simulator problem.
 title: "[Bug] "
+labels: ["bug"]
 body:
   - type: dropdown
     id: tool
