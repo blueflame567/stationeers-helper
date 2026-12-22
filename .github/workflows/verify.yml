@@ -1,0 +1,24 @@
+name: Verify workbench
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  docker-and-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the image, type-check and run calculation tests
+        run: docker compose build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Check public routes and browser workflows
+        run: |
+          docker compose up --no-build --wait --wait-timeout 60
+          curl -fsS http://127.0.0.1:8080/health
+          curl -fsS http://127.0.0.1:8080/simulator/LICENSE.txt
+          TEST_URL=http://127.0.0.1:8080 npm run test:ui
