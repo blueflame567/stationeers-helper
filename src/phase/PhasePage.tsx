@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react"
-import {Activity, ChevronDown, Crosshair, FlaskConical, Gauge, Maximize2, Minimize2, MousePointer2, RotateCcw, Snowflake, Thermometer, ThermometerSun, Waves, Zap} from "lucide-react"
+import {Activity, Crosshair, FlaskConical, Gauge, Maximize2, Minimize2, MousePointer2, RotateCcw, Snowflake, Thermometer, ThermometerSun, Waves, Zap} from "lucide-react"
+import CompareSelect from "./CompareSelect"
 import {boiling, chartExtent, phaseAt, substances, type Substance} from "../physics/substances"
 import {displayPressure, displayTemp, fmt, kelvin, pressureKPa, round, type PressureUnit, type TempUnit} from "../physics/units"
 import {Numeric, Range, Segments} from "../shared"
@@ -35,7 +36,9 @@ function Properties({s,tUnit,pUnit}:{s:Substance,tUnit:TempUnit,pUnit:PressureUn
 const defaults={k:140,p:101.325}
 export default function PhasePage(){
   const params=new URLSearchParams(location.search)
-  const [s,setS]=useState(substances.find(a=>a.id===params.get("gas"))??substances[0])
+  const [selected,setSelected]=useState([substances.find(a=>a.id===params.get("gas"))??substances[0]])
+  const s=selected[0]
+  const comparing=selected.length>1
   const [point,setPoint]=useState<Point>(()=>{
     const k=Number(params.get("k")),p=Number(params.get("p"))
     return k>0 && k<=10000 && p>0 && p<=1e9 ? {k,p} : defaults
@@ -54,8 +57,9 @@ export default function PhasePage(){
   const phase=phaseAt(s,k,p)
   const Icon=phases[phase]
   const boil=boiling(s,p)
-  const maxK=Math.max(chartExtent(s),k>chartExtent(s)?Math.ceil(k/100)*100:0)
-  const linearBase = s.max+1000
+  const extent=Math.max(...selected.map(chartExtent))
+  const maxK=Math.max(extent,k>extent?Math.ceil(k/100)*100:0)
+  const linearBase = Math.max(...selected.map(a=>a.max))+1000
   const maxP=scale==="Log"?Math.max(60000,10**Math.ceil(Math.log10(p||1))):Math.max(linearBase, Math.ceil(p/1000)*1000)
   const temperature=(n:number)=>setPoint({...point,k:round(kelvin(n,tUnit),6)})
   const pressure=(n:number)=>{const next=pressureKPa(n,pUnit);if(next<1)setScale("Linear");setPoint({...point,p:next})}
@@ -64,21 +68,15 @@ export default function PhasePage(){
     <div className={"phase-layout"+(expanded?" expanded":"")}>
       <section className="panel diagram">
         <div className="chart-top between">
-          <label className="substance-select">
-            <span className="symbol" style={{color:s.color}}>{s.symbol}</span>
-            <span>{s.name}</span><ChevronDown size={16}/>
-            <select value={s.id} aria-label="Substance" onChange={e=>setS(substances.find(a=>a.id===e.target.value)!)}>
-              {substances.map(a=><option key={a.id} value={a.id}>{a.name} ({a.symbol})</option>)}
-            </select>
-          </label>
+          <CompareSelect selected={selected} change={setSelected}/>
           <div className="chart-actions">
             <Segments<Scale> label="Pressure scale" value={scale} options={["Linear","Log"]} onChange={v=>{if(v==="Log"&&p<1)setPoint({...point,p:1});setScale(v)}}/>
             <button className="icon outlined" title={expanded?"Exit expanded view":"Expand chart"} aria-label={expanded?"Exit expanded view":"Expand chart"} onClick={()=>setExpanded(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button>
           </div>
         </div>
-        <Chart {...{s,point,maxK,maxP,tUnit,pUnit,scale}} onChange={setPoint}/>
+        <Chart {...{s,selected,point,maxK,maxP,tUnit,pUnit,scale}} onChange={setPoint}/>
         <div className="chart-footer between">
-          <div className="legend">{Object.keys(phases).map(name=><span key={name}><i className={name}/>{name}</span>)}</div>
+          {comparing?<div className="legend"><span>Dashed · Freezing</span><span>Solid · Vapor curve</span></div>:<div className="legend">{Object.keys(phases).map(name=><span key={name}><i className={name}/>{name}</span>)}</div>}
           <span><MousePointer2 size={14}/>Click or drag to move the probe</span>
         </div>
       </section>
@@ -98,7 +96,7 @@ export default function PhasePage(){
           </Numeric>
           <Range label="Adjust pressure" value={scale==="Log"?Math.log(p)/Math.log(maxP):p/maxP} onChange={v=>setPoint({...point,p:round(scale==="Log"?maxP**v:v*maxP,3)})}/>
         </div>
-        <div className={"phase-result "+phase} aria-live="polite"><div><span>Current phase</span><strong><Icon/>{phase}</strong></div><ParticleBox phase={phase}/></div>
+        {comparing?<div className="comparison">{selected.map(a=><button key={a.id} aria-pressed={a===s} title={"Show "+a.name+" properties"} onClick={()=>setSelected([a,...selected.filter(other=>other!==a)])}><i style={{background:a.color}}/>{a.name}<span className={phaseAt(a,k,p)}>{phaseAt(a,k,p)}</span></button>)}</div>:<div className={"phase-result "+phase} aria-live="polite"><div><span>Current phase</span><strong><Icon/>{phase}</strong></div><ParticleBox phase={phase}/></div>}
         <div className="boiling"><span><Waves size={16}/>Boiling point</span><strong>{boil===null?"Below min. pressure":fmt(displayTemp(boil,tUnit))+" "+tUnit}</strong></div>
       </section>
     </div>

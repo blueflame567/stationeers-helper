@@ -8,12 +8,13 @@ export type Point = {k:number,p:number}
 export type Scale = "Log" | "Linear"
 
 type Props = {
-  s:Substance, point:Point, onChange:(next:Point)=>void,
+  s:Substance, selected:Substance[], point:Point, onChange:(next:Point)=>void,
   maxK:number,maxP:number,scale:Scale,tUnit:TempUnit,pUnit:PressureUnit
 }
 const clamp = (v:number,min:number,max:number) => Math.max(min,Math.min(max,v))
 
-export default function Chart({s,point,onChange,maxK,maxP,scale,tUnit,pUnit}:Props){
+export default function Chart({s,selected,point,onChange,maxK,maxP,scale,tUnit,pUnit}:Props){
+  const comparing=selected.length>1
   const holder = useRef<HTMLDivElement>(null)
   const [size,setSize] = useState({w:800,h:400})
   const [hover,setHover] = useState<Point|null>(null)
@@ -31,10 +32,11 @@ export default function Chart({s,point,onChange,maxK,maxP,scale,tUnit,pUnit}:Pro
   const x=(k:number)=>left+k/maxK*width
   const y=(p:number)=>bottom-height*(log?Math.log(Math.max(1,p))/Math.log(maxP):p/maxP)
   const freezeX=x(s.freeze), critX=x(s.critical), minY=y(armstrong), baseY=y(saturation(s,s.freeze))
-  const curve = Array.from({length:181},(_,i)=>{
-    const k=s.freeze+(s.critical-s.freeze)*i/180
-    return [x(k),y(saturation(s,k))].join(",")
+  const curveFor = (a:Substance)=>Array.from({length:181},(_,i)=>{
+    const k=a.freeze+(a.critical-a.freeze)*i/180
+    return [x(k),y(saturation(a,k))].join(",")
   }).join(" ")
+  const curve=curveFor(s)
   const nx = small?4:9
   const xStep=[1,2,5,10,15,20,25,30,40,50,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,2500,5000,10000].find(n=>n>=maxK/nx) ?? maxK/4
   const firstK=tUnit==="K"?0:273.15+Math.ceil(-273.15/xStep)*xStep
@@ -92,17 +94,25 @@ export default function Chart({s,point,onChange,maxK,maxP,scale,tUnit,pUnit}:Pro
       </defs>
       <g clipPath="url(#bounds)">
       <rect x={left} y={top} width={width} height={height} fill="#101419"/>
+      <g opacity={comparing?0:1}>
       <path fill="url(#Gas)" d={["M",left,bottom,"L",left,minY,freezeX,minY,freezeX,baseY,curve,critX,top,right,top,right,bottom,"Z"].join(" ")}/>
       <rect x={left} y={top} width={freezeX-left} height={minY-top} fill="url(#Solid)"/>
       <path fill="url(#Liquid)" d={["M",freezeX,top,"L",curve,critX,top,"Z"].join(" ")}/>
+      </g>
       {xTicks.map(k=><path className="grid-line" key={k} d={["M",x(k),top,"V",bottom].join(" ")}/>)}
       {yTicks.map(p=><path className="grid-line" key={p} d={["M",left,y(p),"H",right].join(" ")}/>)}
+      {comparing?selected.map(a=><g key={a.id} stroke={a.color} fill="none" strokeWidth={a===s?2.7:2}>
+        <path strokeDasharray="5 4" strokeWidth="1.4" d={["M",left,minY,"H",x(a.freeze),"V",top].join(" ")}/>
+        <polyline points={curveFor(a)+" "+x(a.critical)+","+top}/>
+        <circle r={3} fill="#12161a" cx={x(a.freeze)} cy={y(saturation(a,a.freeze))}/>
+      </g>):<>
       <path fill="none" stroke="var(--purple)" strokeWidth="2.2" d={["M",left,minY,"H",freezeX,"V",top].join(" ")}/>
       <polyline points={curve+" "+critX+","+top} fill="none" stroke="var(--blue)" strokeWidth="2.5"/>
       {[ [freezeX,baseY],[critX,y(s.max)] ].map(([cx,cy])=><circle key={cx} cx={cx} cy={cy} r={4} fill="#17202e" stroke="var(--blue)" strokeWidth="2"/>)}
       {freezeX-left>(small?37:55) && label("Solid",(left+freezeX)/2,top+height*.39)}
       {critX-freezeX>(small?40:57) && liquidY>top+21 && label("Liquid",liquidX,liquidY)}
       {label("Gas",gasX,gasY)}
+      </>}
       {hover && <path stroke="#ffffff42" fill="none" strokeDasharray="3 5" d={["M",x(hover.k),top,"V",bottom,"M",left,y(hover.p),"H",right].join(" ")}/>}
       <path stroke="#f0f6f5b8" strokeWidth="1.2" fill="none" strokeDasharray="5 5" d={["M",px,top,"V",bottom,"M",left,py,"H",right].join(" ")}/>
       </g>

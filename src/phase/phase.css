@@ -73,3 +73,22 @@ body:has(.expanded){overflow:hidden}
   .metric:nth-child(even){border-left:1px solid var(--line);padding-left:10px}
   .metric>div{font-size:11px;gap:4px}.metric strong{font-size:17px}.metric small{font-size:11px}
 }
+
+.compare-select{position:relative;min-width:0}
+.compare-select .substance-select{max-width:100%;justify-content:flex-start}
+.compare-select button b{font:12px var(--mono);color:var(--mint)}
+.picker{position:absolute;top:calc(100% + 6px);left:0;padding:14px;width:min(320px,85vw);background:#20242a;border:1px solid #3a424c;border-radius:10px;box-shadow:0 12px 28px #0006;z-index:3}
+.picker p{font-size:12px;margin:7px 0 10px}
+.choices{overflow:auto;max-height:min(325px,44vh)}
+.option,.option button{display:flex;align-items:center;gap:8px}
+.option input{width:16px;height:16px;accent-color:var(--mint);cursor:pointer}
+.option button{padding:9px 4px;flex:1;justify-content:start;font-size:13px}
+.option:hover{background:#ffffff09}
+.option span{width:54px;font:600 13px var(--mono)}
+.option button svg{margin-left:auto;color:var(--mint)}
+.comparison{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.comparison button{padding:9px 12px;border-radius:7px;font-size:13px;color:var(--sub);border:1px solid var(--line)}
+.comparison button[aria-pressed=true]{background:#252a30;color:white}
+.comparison span{margin-left:auto}
+.comparison i{width:10px;height:10px;border-radius:50%}
+@media(max-width:620px){.compare-select{max-width:56%}.compare-select .substance-select{white-space:nowrap}.chart-actions{flex-shrink:0}.compare-select .substance-select b{font-size:11px}}
