@@ -3,6 +3,7 @@ import { lazy, Suspense, useRef, useState } from "react"
 import OrbitKitten from "./OrbitKitten"
 import {
   ChartSpline,
+  ChevronLeft,
   Map as MapIcon,
   Calculator,
   Rocket,
@@ -19,11 +20,14 @@ import "./style.css"
 import PhasePage from "./phase/PhasePage"
 import GasPage from "./gas/GasPage"
 import { gameBuild } from "./physics/substances"
+import { catalog, href } from "./calculators/catalog"
 
 declare const __ROCKET_PLANNER__: boolean
 
 const repository = "https://github.com/blueflame567/stationeers-helper"
 const MapPage = lazy(() => import("./map/MapPage"))
+const Hub = lazy(() => import("./calculators/Hub"))
+const CalculatorPage = lazy(() => import("./calculators/CalculatorPage"))
 
 function SimulatorPage() {
   return (
@@ -41,11 +45,11 @@ const pages = [
     description: "Explore how temperature and pressure affect the state of each substance.",
   },
   {
-    href: "/gas",
-    title: "Gas Calculator",
+    href: "/calculators",
+    title: "Calculators",
     Icon: Calculator,
-    Page: GasPage,
-    description: "Solve the ideal gas law and check the composition of a gas mixture.",
+    Page: Hub,
+    description: "Choose a tool or describe what’s going wrong in your base.",
   },
   ...(__ROCKET_PLANNER__
     ? [
@@ -70,8 +74,9 @@ const pages = [
 ]
 const path = location.pathname.replace(/\/$/, "")
 if (!__ROCKET_PLANNER__ && path === "/rockets") history.replaceState(null, "", "/")
-const current = pages.find((p) => p.href === path) ?? pages[0]
-document.title = current.title + " · Stationeers Helper"
+const tool = catalog.find((item) => href(item.slug) === path)
+const current = pages.find((p) => p.href === (tool ? "/calculators" : path)) ?? pages[0]
+document.title = (tool ?? current).title + " · Stationeers Helper"
 
 function App() {
   const info = useRef<HTMLDialogElement>(null)
@@ -118,11 +123,17 @@ function App() {
         </div>
       </header>
       <main className={current.href === "/ic10" ? "full-frame" : "wrap"}>
+        {tool && (
+          <a className="text-action" style={{ marginTop: 22 }} href="/calculators">
+            <ChevronLeft size={16} />
+            All calculators
+          </a>
+        )}
         {current.description && (
-          <div className="heading">
+          <div className="heading" style={tool ? { paddingTop: 14 } : undefined}>
             <div>
-              <h1>{current.title}</h1>
-              <p>{current.description}</p>
+              <h1>{(tool ?? current).title}</h1>
+              <p>{(tool ?? current).description}</p>
             </div>
             <button className="version" onClick={() => info.current?.showModal()}>
               <Database size={15} />
@@ -131,7 +142,7 @@ function App() {
           </div>
         )}
         <Suspense fallback={<p role="status">Loading {current.title}…</p>}>
-          <Page />
+          {tool ? tool.slug === "gas" ? <GasPage /> : <CalculatorPage entry={tool} /> : <Page />}
         </Suspense>
       </main>
       <dialog

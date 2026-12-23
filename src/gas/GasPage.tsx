@@ -15,6 +15,8 @@ import {
 import { Numeric, Segments } from "../shared"
 import { gases, phaseAt, substances } from "../physics/substances"
 import { fmt } from "../physics/units"
+import { transfer } from "../calculators/model"
+import { mixValues } from "../calculators/mixture"
 import { R, composition, solve, type Ingredient, type Variable, type State } from "./calculator"
 import { readSnapshot, useSnapshot, isRecord, inRange } from "../storage"
 import "./gas.css"
@@ -329,6 +331,20 @@ export default function GasPage() {
           <Zap size={18} />
           Thermal energy <strong>{rows.length ? fmt(energy / 1000) + " kJ" : "—"}</strong>
         </div>
+        {rows.length > 0 && (
+          <a
+            className="text-action"
+            href={transfer("pipes", {
+              ...mixValues("p", Object.fromEntries(rows.map((r) => [r.gas.id, r.ratio]))),
+              pmix: "Custom",
+              pressure: String(state.pressure),
+              temp: String(state.temperature),
+              cold: "",
+            })}
+          >
+            Check pipe safety <ArrowUpRight size={16} />
+          </a>
+        )}
         <p className="mix-note">
           Values assume all components remain gaseous. Phase links use total gas pressure. Condensation,
           freezing and reactions change the final mixture.
