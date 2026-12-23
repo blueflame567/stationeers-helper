@@ -13,6 +13,7 @@
 
 - [x] Zoom temperature and pressure independently. Pan with a middle mouse drag or the touchscreen Pan control.
 - [x] Snap the probe to visible phase boundaries while dragging. Show the active substance above the probe readings on desktop and mobile.
+- [x] Choose the nearest boundary across compared substances and mark exact intersections with both names.
 - [x] Restore phase comparisons, calculator inputs, rocket views and IC10 drafts after reloading.
 - [x] Add a hidden visitor to the About dialog. Closing the dialog resets the surprise.
 
