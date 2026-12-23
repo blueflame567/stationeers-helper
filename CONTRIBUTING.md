@@ -7,7 +7,7 @@
 3. Give steps someone else can repeat. Include the exact values, units, mixture parts, rocket sections or minimal IC10 program. Show the expected result alongside the observed one.
 4. For a game discrepancy, include the Stationeers build, branch, relevant mods and a Stationpedia reading or measured example. For a layout problem, include the browser and window dimensions.
 5. Remove credentials, addresses, private saves and personal information from screenshots and logs. Do not upload game binaries or proprietary assets. Keep discussion focused on the software.
-6. For feature requests, describe the play scenario and how to test the result. Reports that need more information may remain open pending a reproducible example.
+6. For feature requests, name the tool and describe what you want to do. A suggestion for testing the result is optional.
 
 The bug template applies the `bug` label. Feature requests receive `enhancement`.
 
