@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react"
-import { Droplets, Snowflake, Wind } from "lucide-react"
+import { Crosshair, Droplets, Snowflake, Wind } from "lucide-react"
 import { armstrong, saturation, type Substance } from "../physics/substances"
-import { linearTicks, pressureTicks, type Axis } from "./axes"
+import { linearTicks, pressureTicks, type Axis, type Zoom } from "./axes"
 import {
   displayPressure,
   displayTemp,
@@ -20,6 +20,9 @@ type Props = {
   selected: Substance[]
   point: Point
   onChange: (next: Point) => void
+  panMode: boolean
+  onPan: (x: Zoom, y: Zoom) => void
+  onCenter: () => void
   tempAxis: Axis
   pressureAxis: Axis
   scale: Scale
@@ -33,6 +36,9 @@ export default function Chart({
   selected,
   point,
   onChange,
+  panMode,
+  onPan,
+  onCenter,
   tempAxis,
   pressureAxis,
   scale,
@@ -43,6 +49,12 @@ export default function Chart({
   const holder = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 800, h: 400 })
   const [hover, setHover] = useState<Point | null>(null)
+  const drag = useRef<{ id: number; x: number; y: number; horizontal: Axis; vertical: Axis } | null>(
+    null,
+  )
+  function endDrag(e: PointerEvent<SVGSVGElement>) {
+    if (drag.current?.id === e.pointerId) drag.current = null
+  }
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([entry]) =>
       setSize({ w: entry.contentRect.width, h: entry.contentRect.height }),
@@ -79,6 +91,7 @@ export default function Chart({
   const yTicks = pressureTicks(pressureAxis, log)
   const px = x(point.k),
     py = y(point.p)
+  const visible = px >= left - 0.001 && px <= right + 0.001 && py >= top - 0.001 && py <= bottom + 0.001
   function pointer(e: PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect()
     const frac = clamp((bottom - (e.clientY - rect.top)) / height, 0, 1)
@@ -122,7 +135,7 @@ export default function Chart({
   )
   const tipY = py - 46 < top ? py + 14 : py - 46
   return (
-    <div className="plot" ref={holder}>
+    <div className={panMode ? "plot pan-mode" : "plot"} ref={holder}>
       <svg
         width="100%"
         height="100%"
@@ -146,13 +159,41 @@ export default function Chart({
             ),
           })
         }}
+        onAuxClick={(e) => {
+          if (e.button === 1) e.preventDefault()
+        }}
         onPointerDown={(e) => {
-          if (e.button !== 0) return
+          if (!e.isPrimary || (e.button !== 0 && e.button !== 1)) return
+          if (e.button === 1) e.preventDefault()
           e.currentTarget.setPointerCapture(e.pointerId)
           setHover(null)
+          if (e.button === 1 || panMode) {
+            drag.current = {
+              id: e.pointerId,
+              x: e.clientX,
+              y: e.clientY,
+              horizontal: tempAxis,
+              vertical: pressureAxis,
+            }
+            return
+          }
           onChange(pointer(e))
         }}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
         onPointerMove={(e) => {
+          if (!e.isPrimary) return
+          const start = drag.current
+          if (start?.id === e.pointerId) {
+            if (zoomed)
+              onPan(
+                start.horizontal.pan((start.x - e.clientX) / width),
+                start.vertical.pan((e.clientY - start.y) / height),
+              )
+            return
+          }
+          if (panMode) return
           const next = pointer(e)
           if (e.currentTarget.hasPointerCapture(e.pointerId)) onChange(next)
           else if (e.pointerType === "mouse") setHover(next)
@@ -269,13 +310,15 @@ export default function Chart({
               d={["M", x(hover.k), top, "V", bottom, "M", left, y(hover.p), "H", right].join(" ")}
             />
           )}
-          <path
-            stroke="#f0f6f5b8"
-            strokeWidth="1.2"
-            fill="none"
-            strokeDasharray="5 5"
-            d={["M", px, top, "V", bottom, "M", left, py, "H", right].join(" ")}
-          />
+          {visible && (
+            <path
+              stroke="#f0f6f5b8"
+              strokeWidth="1.2"
+              fill="none"
+              strokeDasharray="5 5"
+              d={["M", px, top, "V", bottom, "M", left, py, "H", right].join(" ")}
+            />
+          )}
         </g>
         <rect x={left} y={top} width={width} height={height} fill="none" stroke="#ffffff20" />
         <g className="ticks">
@@ -300,17 +343,27 @@ export default function Chart({
             Pressure ({pUnit})
           </text>
         </g>
-        <circle cx={px} cy={py} r="12" fill="#ffffff19" stroke="#ffffff33" />
-        <circle cx={px} cy={py} r="5.5" fill="var(--mint)" stroke="#fff" strokeWidth="2.5" />
-        {!small && textWidth < width && (
-          <g transform={"translate(" + tipX + " " + tipY + ")"}>
-            <rect rx="6" width={textWidth} height="32" stroke="#647077" fill="#14181ef5" />
-            <text x={textWidth / 2} y="20.5" className="tip" textAnchor="middle">
-              {probeText}
-            </text>
-          </g>
+        {visible && (
+          <>
+            <circle cx={px} cy={py} r="12" fill="#ffffff19" stroke="#ffffff33" />
+            <circle cx={px} cy={py} r="5.5" fill="var(--mint)" stroke="#fff" strokeWidth="2.5" />
+            {!small && textWidth < width && (
+              <g transform={"translate(" + tipX + " " + tipY + ")"}>
+                <rect rx="6" width={textWidth} height="32" stroke="#647077" fill="#14181ef5" />
+                <text x={textWidth / 2} y="20.5" className="tip" textAnchor="middle">
+                  {probeText}
+                </text>
+              </g>
+            )}
+          </>
         )}
       </svg>
+      {!visible && (
+        <button className="outlined center-probe" onClick={onCenter}>
+          <Crosshair size={16} />
+          Center probe
+        </button>
+      )}
     </div>
   )
 }

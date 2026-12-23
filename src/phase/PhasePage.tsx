@@ -4,6 +4,7 @@ import {
   Crosshair,
   FlaskConical,
   Gauge,
+  Hand,
   Maximize2,
   Minus,
   Minimize2,
@@ -186,9 +187,16 @@ export default function PhasePage() {
   const [showZoom, setShowZoom] = useState(false)
   const [xZoom, setXZoom] = useState(fit)
   const [yZoom, setYZoom] = useState(fit)
+  const [panSelected, setPanSelected] = useState(false)
+  const zoomed = xZoom.factor > 1 || yZoom.factor > 1
+  const panMode = zoomed && panSelected
+  function setAxes(x: Zoom, y: Zoom) {
+    setXZoom(x)
+    setYZoom(y)
+    if (x.factor === 1 && y.factor === 1) setPanSelected(false)
+  }
   function fitAxes() {
-    setXZoom(fit)
-    setYZoom(fit)
+    setAxes(fit, fit)
   }
   useEffect(() => {
     if (!expanded) return
@@ -251,8 +259,11 @@ export default function PhasePage() {
                 title="Axis zoom"
                 aria-label="Axis zoom"
                 aria-expanded={showZoom}
-                aria-pressed={xZoom.factor > 1 || yZoom.factor > 1}
-                onClick={() => setShowZoom(!showZoom)}
+                aria-pressed={zoomed}
+                onClick={() => {
+                  setShowZoom(!showZoom)
+                  setPanSelected(false)
+                }}
               >
                 <ZoomIn />
               </button>
@@ -268,8 +279,17 @@ export default function PhasePage() {
           </div>
           {showZoom && (
             <div className="zoom-tools">
-              <ZoomControl label="X" zoom={xZoom} value={k} change={setXZoom} />
-              <ZoomControl label="Y" zoom={yZoom} value={p} change={setYZoom} />
+              <ZoomControl label="X" zoom={xZoom} value={k} change={(x) => setAxes(x, yZoom)} />
+              <ZoomControl label="Y" zoom={yZoom} value={p} change={(y) => setAxes(xZoom, y)} />
+              <button
+                className="outlined pan-toggle"
+                disabled={!zoomed || empty}
+                aria-pressed={panMode}
+                title={zoomed ? "Drag the chart with a finger or mouse" : "Zoom in to pan"}
+                onClick={() => setPanSelected(!panMode)}
+              >
+                <Hand size={15} /> Pan
+              </button>
               <button className="text-action" onClick={fitAxes}>
                 <RotateCcw size={14} />
                 Fit
@@ -288,7 +308,11 @@ export default function PhasePage() {
           ) : (
             <>
               <Chart
-                {...{ s, selected, point, tempAxis, pressureAxis, tUnit, pUnit, scale }}
+                {...{ s, selected, point, tempAxis, pressureAxis, tUnit, pUnit, scale, panMode }}
+                onPan={setAxes}
+                onCenter={() =>
+                  setAxes({ factor: xZoom.factor, center: k }, { factor: yZoom.factor, center: p })
+                }
                 onChange={setPoint}
               />
               <div className="chart-footer between">
@@ -308,8 +332,12 @@ export default function PhasePage() {
                   </div>
                 )}
                 <span>
-                  <MousePointer2 size={14} />
-                  Click or drag to move the probe
+                  {panMode ? <Hand size={14} /> : <MousePointer2 size={14} />}
+                  {panMode
+                    ? "Drag to pan · Turn Pan off to probe"
+                    : zoomed
+                      ? "Drag to probe · Middle-drag to pan"
+                      : "Click or drag to move the probe"}
                 </span>
               </div>
             </>

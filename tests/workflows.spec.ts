@@ -51,6 +51,68 @@ test("axis zoom affects only its chosen scale and keeps the physical probe", asy
   await expect(x).toHaveText(initialX)
   await expect(y).toHaveText(initialY)
 })
+test("middle drag pans both axes without moving the probe", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Axis zoom" }).click()
+  for (const axis of ["X", "X", "Y"]) await page.getByRole("button", { name: "Zoom in " + axis }).click()
+  const chart = page.locator(".plot > svg")
+  const x = chart.locator(".ticks text[text-anchor=middle]")
+  const y = chart.locator(".ticks text[text-anchor=end]")
+  const beforeX = await x.allTextContents(),
+    beforeY = await y.allTextContents()
+  const box = (await chart.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.25, box.y + 80)
+  await page.mouse.down({ button: "middle" })
+  await page.mouse.move(box.x + box.width * 0.85, box.y + 180, { steps: 6 })
+  await page.mouse.up({ button: "middle" })
+  await expect(x).not.toHaveText(beforeX)
+  await expect(y).not.toHaveText(beforeY)
+  await expect(page.getByRole("spinbutton", { name: "Temperature" })).toHaveValue("140")
+  await expect(page.getByRole("spinbutton", { name: "Pressure" })).toHaveValue("101.325")
+  await page.getByRole("button", { name: "Center probe" }).click()
+  await expect(x).toHaveText(beforeX)
+  await expect(y).toHaveText(beforeY)
+  await chart.click({ position: { x: 120, y: 120 } })
+  await expect(page.getByRole("spinbutton", { name: "Temperature" })).not.toHaveValue("140")
+})
+test.describe("touchscreen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 800 } })
+  test("one finger pans in Pan mode and probes again after Fit", async ({ page }) => {
+    await page.goto("/")
+    const button = (name: string) => page.getByRole("button", { name, exact: true })
+    await button("Axis zoom").tap()
+    await expect(button("Pan")).toBeDisabled()
+    await button("Zoom in X").tap()
+    await button("Pan").tap()
+    await expect(button("Pan")).toHaveAttribute("aria-pressed", "true")
+    const chart = page.locator(".plot > svg")
+    const ticks = chart.locator(".ticks text")
+    const before = await ticks.allTextContents()
+    const box = (await chart.boundingBox())!
+    const client = await page.context().newCDPSession(page)
+    const y = box.y + 130
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: box.x + 120, y }],
+    })
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: box.x + 215, y }],
+    })
+    // Pause before lifting the finger so the drag ends without a fling.
+    await page.waitForTimeout(120)
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    await client.detach()
+    await expect(ticks).not.toHaveText(before)
+    const temp = page.getByRole("spinbutton", { name: "Temperature" })
+    await expect(temp).toHaveValue("140")
+    await button("Fit").tap()
+    await expect(button("Pan")).toHaveAttribute("aria-pressed", "false")
+    await chart.tap({ position: { x: 95, y: 125 } })
+    await expect(temp).not.toHaveValue("140")
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  })
+})
 test("gas calculation and phase link", async ({ page }) => {
   await page.goto("/gas")
   await expect(page.locator(".answer output")).toContainText("249.42906")

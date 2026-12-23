@@ -11,6 +11,8 @@ An independent, self-hosted workbench for Stationeers. The current reference is 
 
 Use the magnifying glass on the diagram to zoom the temperature (X) and pressure (Y) axes independently, up to 64× around the probe. **Fit** restores the full view.
 
+Once zoomed, hold the middle mouse button and drag to pan. On a touchscreen, switch on **Pan** and drag with one finger. Switch **Pan** off to move the probe again. If you pan past the probe, **Center probe** brings it back into view at the current zoom.
+
 ## Run with Docker
 
 A regular checkout includes the IC10 source. You need Docker with the Compose plugin. No game installation, database or API key is required.

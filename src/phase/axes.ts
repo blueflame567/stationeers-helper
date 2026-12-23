@@ -1,4 +1,4 @@
-export type Zoom = { factor: number; center: number }
+export type Zoom = { factor: number; center: number; panned?: boolean }
 export const fit: Zoom = { factor: 1, center: 0 }
 
 // Calculate one axis at a time, in the same linear or log space used by the plot.
@@ -7,15 +7,26 @@ export function axisWindow(max: number, point: number, zoom: Zoom, log = false) 
   const reverse = (v: number) => (log ? 10 ** v : v)
   const span = forward(max) / zoom.factor
   const limit = forward(max) - span
-  const centered = (v: number) => Math.min(limit, Math.max(0, forward(v) - span / 2))
+  const bound = (offset: number) => Math.min(limit, Math.max(0, offset))
+  const centered = (v: number) => bound(forward(v) - span / 2)
   let low = centered(zoom.center)
-  if (forward(point) < low - 1e-8 || forward(point) > low + span + 1e-8) low = centered(point)
+  if (!zoom.panned && (forward(point) < low - 1e-8 || forward(point) > low + span + 1e-8))
+    low = centered(point)
   const minValue = low === 0 ? (log ? 1 : 0) : reverse(low)
   const maxValue = low === limit ? max : reverse(low + span)
   return {
     min: minValue,
     max: maxValue,
     zoom: zoom.factor,
+    // Shift by a fraction of the visible span, including on logarithmic axes.
+    pan: (delta: number): Zoom =>
+      zoom.factor === 1
+        ? fit
+        : {
+            factor: zoom.factor,
+            center: reverse(bound(low + delta * span) + span / 2),
+            panned: true,
+          },
     fraction: (n: number) => (forward(n) - low) / span,
     value: (fraction: number) => reverse(low + fraction * span),
   }

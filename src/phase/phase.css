@@ -74,6 +74,18 @@
   cursor: crosshair;
   user-select: none;
 }
+.plot.pan-mode > svg {
+  cursor: grab;
+}
+.plot.pan-mode > svg:active {
+  cursor: grabbing;
+}
+.plot .center-probe {
+  position: absolute;
+  right: 9%;
+  top: 24px;
+  background: var(--card);
+}
 .plot .ticks {
   font: 12px var(--mono);
   fill: var(--sub);
@@ -531,6 +543,16 @@ body:has(.expanded) {
   color: var(--fg);
 }
 
+.zoom-tools .text-action {
+  min-height: 36px;
+}
+.zoom-tools .pan-toggle {
+  padding: 0 8px;
+  height: 32px;
+  font-size: 13px;
+  gap: 5px;
+}
+.zoom-tools .pan-toggle[aria-pressed="true"],
 .chart-actions .icon:is([aria-pressed="true"], [aria-expanded="true"]) {
   color: var(--mint);
   background: var(--mint-bg);

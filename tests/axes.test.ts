@@ -2,6 +2,18 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { axisWindow, fit, linearTicks, pressureTicks } from "../src/phase/axes.ts"
 
+test("panning leaves the probe in place, respects bounds and shifts in axis units", () => {
+  const t = axisWindow(200, 75, { factor: 4, center: 75 })
+  const shifted = axisWindow(200, 75, t.pan(1))
+  assert.deepEqual([shifted.min, shifted.max], [100, 150])
+  assert.equal(axisWindow(200, 75, t.pan(-100)).min, 0)
+  assert.equal(axisWindow(200, 75, t.pan(100)).max, 200)
+  assert.deepEqual(axisWindow(200, 75, fit).pan(1), fit)
+  const p = axisWindow(10000, 100, { factor: 2, center: 100 }, true)
+  const log = axisWindow(10000, 100, p.pan(0.5), true)
+  assert.deepEqual([log.min, log.max], [100, 10000])
+})
+
 test("zoom centers on the probe and clamps at domain boundaries", () => {
   const t = axisWindow(200, 75, { factor: 4, center: 75 })
   assert.deepEqual([t.min, t.max], [50, 100])
