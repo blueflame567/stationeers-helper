@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { axisWindow, fit, linearTicks, pressureTicks } from "../src/phase/axes.ts"
-import { snapToBoundary } from "../src/phase/snap.ts"
+import { snapToBoundary, visibleIntersections } from "../src/phase/snap.ts"
 import { substances, saturation } from "../src/physics/substances.ts"
 
 test("snap uses the exact visible boundaries on linear and log charts", () => {
@@ -9,7 +9,7 @@ test("snap uses the exact visible boundaries on linear and log charts", () => {
   const x = axisWindow(225, 140, fit)
   for (const log of [true, false]) {
     const y = axisWindow(7000, 100, fit, log)
-    const snap = (k: number, p: number) => snapToBoundary(s, { k, p }, x, y, 800, 400)
+    const snap = (k: number, p: number) => snapToBoundary([s], { k, p }, x, y, 800, 400).point
     assert.deepEqual(snap(20, 6.4), { k: 20, p: 6.3 })
     assert.equal(snap(56, 500).k, s.freeze)
     assert.equal(snap(s.critical + 1, 6900).k, s.critical)
@@ -17,8 +17,51 @@ test("snap uses the exact visible boundaries on linear and log charts", () => {
     assert.equal(result.p, saturation(s, result.k))
     assert.ok(Math.abs(result.k - 120) < 1)
     const off = axisWindow(225, 210, { factor: 16, center: 210 })
-    assert.deepEqual(snapToBoundary(s, { k: 210, p: 100 }, off, y, 800, 400), { k: 210, p: 100 })
+    assert.deepEqual(snapToBoundary([s], { k: 210, p: 100 }, off, y, 800, 400).point, { k: 210, p: 100 })
   }
+})
+
+test("comparison snapping chooses the nearest visible line and preserves ties", () => {
+  const [oxygen, nitrogen, co2] = substances
+  const selected = [oxygen, nitrogen]
+  const x = axisWindow(275, 140, fit)
+  for (const log of [true, false]) {
+    const y = axisWindow(7000, 100, fit, log)
+    const snap = (k: number, p: number) => snapToBoundary(selected, { k, p }, x, y, 800, 400)
+    assert.equal(snap(40, 3000).substance, nitrogen)
+    assert.equal(snap(56, 3000).substance, oxygen)
+    assert.equal(snap(20, 6.3).substance, oxygen)
+    assert.equal(snap(150, saturation(nitrogen, 150)).substance, nitrogen)
+    const crossings = visibleIntersections(selected, x, y)
+    assert.equal(crossings.length, 2)
+    const vapor = crossings.find((c) => c.point.k > 100)!.point
+    assert.ok(Math.abs(vapor.k - 116.344393) < 1e-6)
+    assert.ok(Math.abs(vapor.p - saturation(nitrogen, vapor.k)) < 1e-8)
+    assert.deepEqual(snap(vapor.k + 2, vapor.p).point, vapor)
+    assert.notDeepEqual(snap(vapor.k + 8, vapor.p).point, vapor)
+    assert.deepEqual(snap(oxygen.freeze + 1, saturation(nitrogen, oxygen.freeze)).point, {
+      k: oxygen.freeze,
+      p: saturation(nitrogen, oxygen.freeze),
+    })
+    const zoom = axisWindow(275, 150, { factor: 8, center: 150 })
+    assert.deepEqual(visibleIntersections(selected, zoom, y), [])
+    assert.deepEqual(visibleIntersections([oxygen, co2], x, y), [])
+  }
+})
+
+test("crossings include the upper limit ray and exclude extrapolated curves", () => {
+  const x = axisWindow(1000, 100, fit),
+    y = axisWindow(7000, 100, fit)
+  const limit = substances.find((s) => s.id === "acid")!
+  const water = substances.find((s) => s.id === "water")!
+  const pollutant = substances.find((s) => s.id === "pollutant")!
+  const hits = visibleIntersections([limit, pollutant, water], x, y)
+  assert.ok(
+    hits.some(
+      (c) => c.point.k === limit.critical && c.point.p === saturation(pollutant, limit.critical),
+    ),
+  )
+  assert.ok(!hits.some((c) => c.point.k === limit.critical && c.second === water))
 })
 
 test("panning leaves the probe in place, respects bounds and shifts in axis units", () => {

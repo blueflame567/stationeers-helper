@@ -13,7 +13,7 @@ Use the magnifying glass on the diagram to zoom the temperature (X) and pressure
 
 Once zoomed, hold the middle mouse button and drag to pan. On a touchscreen, switch on **Pan** and drag with one finger. Switch **Pan** off to move the probe again. If you pan past the probe, **Center probe** brings it back into view at the current zoom.
 
-Turn on **Snap** below the diagram to drag the probe along the nearest visible phase boundary. The active substance appears above the floating temperature and pressure readings. In a comparison, select a substance in the probe panel to follow its lines. If all boundaries are outside the zoomed view, the probe moves freely.
+Turn on **Snap** below the diagram to follow the closest visible phase boundary across all selected substances. The probe names the active substance above its readings. In a comparison, diamonds mark intersections. Click or drag within 10 pixels of a diamond to see both substances and their exact crossing conditions. If all boundaries are outside the zoomed view, the probe moves freely.
 
 ## Run with Docker
 

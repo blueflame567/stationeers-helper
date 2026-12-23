@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type PointerEvent } from "react"
 import { Crosshair, Droplets, Snowflake, Wind } from "lucide-react"
 import { armstrong, saturation, type Substance } from "../physics/substances"
 import { linearTicks, pressureTicks, type Axis, type Zoom } from "./axes"
-import { snapToBoundary } from "./snap"
+import { snapToBoundary, visibleIntersections } from "./snap"
 import {
   displayPressure,
   displayTemp,
@@ -20,7 +20,7 @@ type Props = {
   s: Substance
   selected: Substance[]
   point: Point
-  onChange: (next: Point) => void
+  onChange: (next: Point, active?: Substance) => void
   panMode: boolean
   snap: boolean
   onPan: (x: Zoom, y: Zoom) => void
@@ -95,6 +95,10 @@ export default function Chart({
   const px = x(point.k),
     py = y(point.p)
   const visible = px >= left - 0.001 && px <= right + 0.001 && py >= top - 0.001 && py <= bottom + 0.001
+  const crossings = snap && comparing ? visibleIntersections(selected, tempAxis, pressureAxis) : []
+  const intersection = crossings.find(
+    (c) => c.first === s && c.point.k === point.k && c.point.p === point.p,
+  )
   function pointer(e: PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect()
     const frac = clamp((bottom - (e.clientY - rect.top)) / height, 0, 1)
@@ -106,7 +110,9 @@ export default function Chart({
       ),
       p: clamp(round(pressureAxis.value(frac), 5), minP, maxP),
     }
-    return snap ? snapToBoundary(s, next, tempAxis, pressureAxis, width, height) : next
+    return snap
+      ? snapToBoundary(selected, next, tempAxis, pressureAxis, width, height, crossings)
+      : { point: next, substance: s }
   }
   const label = (name: keyof typeof phases, cx: number, cy: number) => {
     const Icon = phases[name]
@@ -127,8 +133,11 @@ export default function Chart({
   const pressure = fmt(displayPressure(point.p, pUnit), pUnit === "MPa" ? 5 : 2) + " " + pUnit
   const probeText = temperature + " · " + pressure
   const lineWidth = (line: string) => line.length * 7.25 + 21
+  const names = intersection ? s.name + " × " + intersection.second.name : s.name
+  const probeName =
+    intersection && lineWidth(names) > width - 6 ? s.symbol + " × " + intersection.second.symbol : names
   const readings = snap && lineWidth(probeText) > width - 6 ? [temperature, pressure] : [probeText]
-  const textWidth = Math.max(...readings.map(lineWidth), snap ? lineWidth(s.name) : 0)
+  const textWidth = Math.max(...readings.map(lineWidth), snap ? lineWidth(probeName) : 0)
   const tipHeight = 32 + (snap ? 18 : 0) + (readings.length - 1) * 16
   const tipX = clamp(
     px + 14 + textWidth < right ? px + 14 : px - 14 - textWidth,
@@ -179,7 +188,8 @@ export default function Chart({
             }
             return
           }
-          onChange(pointer(e))
+          const next = pointer(e)
+          onChange(next.point, next.substance)
         }}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
@@ -197,8 +207,8 @@ export default function Chart({
           }
           if (panMode) return
           const next = pointer(e)
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) onChange(next)
-          else if (e.pointerType === "mouse") setHover(next)
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) onChange(next.point, next.substance)
+          else if (e.pointerType === "mouse") setHover(next.point)
         }}
         onPointerLeave={() => setHover(null)}
       >
@@ -304,8 +314,24 @@ export default function Chart({
               {!zoomed && label("Gas", gasX, gasY)}
             </>
           )}
+          {crossings.map(({ point, first, second }) => (
+            <path
+              className="intersection"
+              key={[first.id, second.id, point.k, point.p].join(":")}
+              transform={"translate(" + x(point.k) + " " + y(point.p) + ")"}
+              d="M0 -4.5 4.5 0 0 4.5 -4.5 0Z"
+              fill="#101419"
+              stroke="var(--mint)"
+              strokeWidth="1.5"
+            >
+              <title>
+                {first.name} × {second.name}
+              </title>
+            </path>
+          ))}
           {hover && (
             <path
+              pointerEvents="none"
               stroke="#ffffff42"
               fill="none"
               strokeDasharray="3 5"
@@ -314,6 +340,7 @@ export default function Chart({
           )}
           {visible && (
             <path
+              pointerEvents="none"
               stroke="#f0f6f5b8"
               strokeWidth="1.2"
               fill="none"
@@ -346,26 +373,22 @@ export default function Chart({
           </text>
         </g>
         {visible && (
-          <>
+          <g pointerEvents="none">
             <circle cx={px} cy={py} r="12" fill="#ffffff19" stroke="#ffffff33" />
             <circle cx={px} cy={py} r="5.5" fill="var(--mint)" stroke="#fff" strokeWidth="2.5" />
             {(!small || snap) && textWidth <= width - 6 && (
-              <g
-                transform={"translate(" + tipX + " " + tipY + ")"}
-                textAnchor="middle"
-                pointerEvents="none"
-              >
+              <g transform={"translate(" + tipX + " " + tipY + ")"} textAnchor="middle">
                 <rect rx="6" width={textWidth} height={tipHeight} stroke="#647077" fill="#14181ef5" />
                 {snap && (
                   <text
                     x={textWidth / 2}
                     y="19"
                     className="probe-name"
-                    fill={s.color}
+                    fill={intersection ? "var(--mint)" : s.color}
                     fontWeight="600"
                     fontSize="13"
                   >
-                    {s.name}
+                    {probeName}
                   </text>
                 )}
                 {readings.map((line, i) => (
@@ -375,7 +398,7 @@ export default function Chart({
                 ))}
               </g>
             )}
-          </>
+          </g>
         )}
       </svg>
       {!visible && (

@@ -165,6 +165,42 @@ test("Snap labels the moving probe with the active comparison gas", async ({ pag
   await snap.click()
   await expect(name).toHaveCount(0)
 })
+test("Snap chooses the nearest compared gas and locks onto a nearby crossing", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Choose substances" }).click()
+  await page.getByRole("checkbox", { name: "Compare Nitrogen" }).check()
+  await page.keyboard.press("Escape")
+  const snap = page.getByRole("button", { name: "Snap", exact: true })
+  await snap.click()
+  const chart = page.locator(".plot > svg")
+  const label = chart.locator(".probe-name")
+  // Pick the nitrogen freeze line far above the vapor curves, with oxygen active.
+  const freezeX = await chart
+    .locator("polyline")
+    .nth(1)
+    .evaluate((line) => (line as SVGPolylineElement).points.getItem(0).x)
+  await chart.click({ position: { x: freezeX + 1, y: 38 } })
+  await expect(label).toHaveText("Nitrogen")
+  await expect(page.getByTitle("Show Nitrogen properties")).toHaveAttribute("aria-pressed", "true")
+  const crossings = chart.locator(".intersection").filter({ hasText: /Oxygen/ })
+  await expect(crossings).toHaveCount(2)
+  const vapor = await crossings.evaluateAll((nodes) =>
+    nodes
+      .map((node) => node.getBoundingClientRect())
+      .sort((a, b) => b.x - a.x)[0]
+      .toJSON(),
+  )
+  await page.mouse.click(vapor.x + vapor.width / 2 + 4, vapor.y + vapor.height / 2 - 3)
+  await expect(label).toContainText("Oxygen")
+  await expect(label).toContainText("Nitrogen")
+  await expect(page.getByRole("spinbutton", { name: "Temperature" })).toHaveValue("116.3444")
+  await expect(page.getByRole("spinbutton", { name: "Pressure" })).toHaveValue("692.075")
+  await page.setViewportSize({ width: 360, height: 840 })
+  await crossings.first().click()
+  await expect(label).toHaveText("Nitrogen × Oxygen")
+  await snap.click()
+  await expect(chart.locator(".intersection")).toHaveCount(0)
+})
 test("diagram restores comparisons and zoom, then honors edited shared conditions", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: "Choose substances" }).click()

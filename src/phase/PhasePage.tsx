@@ -185,6 +185,9 @@ export default function PhasePage() {
   )
   const empty = selected.length === 0
   const s = selected[0] ?? substances[0]
+  function activate(active: Substance) {
+    if (active !== s) setSelected([active, ...selected.filter((other) => other !== active)])
+  }
   const comparing = selected.length > 1
   const [point, setPoint] = useState<Point>(saved.point)
   const [tUnit, setTemp] = useState<TempUnit>(saved.tUnit)
@@ -343,7 +346,10 @@ export default function PhasePage() {
                 onCenter={() =>
                   setAxes({ factor: xZoom.factor, center: k }, { factor: yZoom.factor, center: p })
                 }
-                onChange={setPoint}
+                onChange={(next, active) => {
+                  setPoint(next)
+                  if (active) activate(active)
+                }}
               />
               <div className="chart-footer between">
                 {comparing ? (
@@ -364,7 +370,11 @@ export default function PhasePage() {
                 <button
                   className="outlined snap-toggle"
                   aria-pressed={snap}
-                  title={"Snap to " + s.name + " phase boundaries"}
+                  title={
+                    comparing
+                      ? "Snap to the nearest boundary or intersection"
+                      : "Snap to " + s.name + " phase boundaries"
+                  }
                   onClick={() => {
                     setSnap(!snap)
                     setPanSelected(false)
@@ -377,7 +387,9 @@ export default function PhasePage() {
                   {panMode
                     ? "Drag to pan · Turn Pan off to probe"
                     : snap
-                      ? "Drag along " + s.name + " boundaries"
+                      ? comparing
+                        ? "Drag to snap · ◇ Intersection"
+                        : "Drag along " + s.name + " boundaries"
                       : zoomed
                         ? "Drag to probe · Middle-drag to pan"
                         : "Click or drag to move the probe"}
@@ -460,7 +472,7 @@ export default function PhasePage() {
                       key={a.id}
                       aria-pressed={a === s}
                       title={"Show " + a.name + " properties"}
-                      onClick={() => setSelected([a, ...selected.filter((other) => other !== a)])}
+                      onClick={() => activate(a)}
                     >
                       <i style={{ background: a.color }} />
                       {a.name}
