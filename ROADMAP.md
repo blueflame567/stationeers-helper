@@ -9,6 +9,10 @@
 - [x] Add rocket assembly planning, validation and a build list.
 - [x] Verify deployment, document usage and publish to GitHub.
 
+## Shipped improvements
+
+- [x] Zoom temperature and pressure independently. Pan with a middle mouse drag or the touchscreen Pan control.
+
 ## Later releases
 
 - Recheck constants and construction rules with each Stationeers update.
