@@ -4,3 +4,4 @@ dist/
 public/simulator/
 package-lock.json
 scripts/ic10-lock.json
+src/map/atlas.json
