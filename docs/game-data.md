@@ -33,6 +33,29 @@ The [Low Orbit announcement](https://steamcommunity.com/app/544550/announcements
 - Material totals multiply those counts by the [Rocket Manufactory recipes](../src/rocket/recipes.json). The optional ground equipment adds a surface mount, one uplink for a downlink, and matching tower-side umbilicals. Tower height, tools, assembly materials and connections depend on the physical layout.
 - The planner checks the selected equipment, including a chair per passenger, one bay per payload in the same planned section, compatible feeds and mining or scanning equipment. Some checks describe recommended configurations. A different plumbing design may work. Verify placement, pressure, power, available thrust, fuel, launch clearance and landing conditions in game. The planner does not simulate a flight.
 
+## Planet Map
+
+The [atlas](../src/map/atlas.json) covers the 512 × 512 named-region and deep-mining grids for each of six stock worlds in build 0.2.6437.27829. The [importer](../scripts/maps.py) reads the region definitions under `StreamingAssets/Worlds`, resolves names in `Language/english.xml` and follows each world's deep-mining bindings into `Data/mineables.xml`. Vulcan2 uses the shared region definitions in `Vulcan.xml`. Only cells assigned to a region contribute to the region list.
+
+| World | Area | Named regions |
+| --- | --- | ---: |
+| Mars | The Canyon | 61 |
+| Moon | Great Mare | 33 |
+| Europa | Colosseum | 40 |
+| Mimas | Impact | 42 |
+| Venus | Miasma | 129 |
+| Vulcan | Foundry | 91 |
+
+Each row contains runs of cells with an exclusive end column, region index and profile index. The app draws its own borders, labels and colors. The grid includes the full map extent. A cell's profile lists the positive entries in its reagent mix, with hydrocarbon shown as Coal. The Moon cell at X 132, Y 469 has no matching profile color in the reference definitions. The app marks it **Unmapped** and preserves it in the area total.
+
+Hovering looks up a single cell. Pinning groups all cells of the same named region by profile, including disconnected patches and small edge cells. Area shares describe map coverage only. The map does not predict production rates, terrain access, modded worlds or custom saves.
+
+To verify the committed tables against a local installation, use Python 3 with Pillow 12.1 or later. Omit `--check` to refresh them after reviewing the build and its region definitions. No game files or Python packages are needed by the running site.
+
+```sh
+python scripts/maps.py "PATH_TO_STATIONEERS" --check
+```
+
 ## Updating the snapshot
 
 1. Identify the exact build and check the release notes. Compare the phase coefficients, limits and heat values with that build. Update the substance table and tests together.

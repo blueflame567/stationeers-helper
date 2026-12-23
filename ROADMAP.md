@@ -16,6 +16,7 @@
 - [x] Choose the nearest boundary across compared substances and mark exact intersections with both names.
 - [x] Restore phase comparisons, calculator inputs, rocket views and IC10 drafts after reloading.
 - [x] Add a hidden visitor to the About dialog. Closing the dialog resets the surprise.
+- [x] Explore six worlds by region, inspect local deposits and compare all pinned-region mining zones with spoilers off by default.
 
 ## Later releases
 

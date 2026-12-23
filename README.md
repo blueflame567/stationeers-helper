@@ -7,6 +7,7 @@ An independent, self-hosted workbench for Stationeers. The current reference is 
 | **Phase Diagram** · `/` | Click or drag to move the probe, or focus the plot and use the arrow keys. Hold Shift for larger steps. Pick a substance by name or tick several boxes to compare curves. Select a comparison row to inspect its properties. |
 | **Gas Calculator** · `/gas` | Solve for pressure, volume, temperature or molar amount. Set a vessel size, enter mixture parts and follow a phase link to inspect that gas at the calculated conditions. |
 | **Rocket Planner** · `/rockets` | Configure a shuttle, orbital deployment, survey, mining or custom build. Order sections, fit equipment and review warnings. Open **Build list** for printing costs or **Export plan** for a text checklist. Each mission keeps a separate local save. |
+| **Planet Map** · `/map` | Browse 396 regions across Mars, the Moon, Europa, Mimas, Venus and Vulcan. Search by region, pin a location and optionally reveal deep-mining zones. |
 | **IC10 Simulator** · `/ic10` | Write IC10, attach devices and run or step through code. The editor uses the [Stationeers Code Simulator](https://github.com/Stationeers-ic/stationeers-code-simulator) with its own local saves. |
 
 Use the magnifying glass on the diagram to zoom the temperature (X) and pressure (Y) axes independently, up to 64× around the probe. **Fit** restores the full view.
@@ -14,6 +15,14 @@ Use the magnifying glass on the diagram to zoom the temperature (X) and pressure
 Once zoomed, hold the middle mouse button and drag to pan. On a touchscreen, switch on **Pan** and drag with one finger. Switch **Pan** off to move the probe again. If you pan past the probe, **Center probe** brings it back into view at the current zoom.
 
 Turn on **Snap** below the diagram to follow the closest visible phase boundary across all selected substances. The probe names the active substance above its readings. In a comparison, diamonds mark intersections. Click or drag within 10 pixels of a diamond to see both substances and their exact crossing conditions. If all boundaries are outside the zoomed view, the probe moves freely.
+
+## Planet Map
+
+Choose a world and hover over the map to read a region name. Click or tap to move the pin. The sidebar keeps that selection while you explore elsewhere. Search for a region to jump to it, use **+** and **−** to zoom, drag to pan and choose **Fit** to see the whole world. Focus the map and use arrow keys for single-cell steps or Shift with an arrow for ten cells.
+
+**Show ores** starts off. Turn it on to see the deep-miner ores under the pointer and the ores at your pin. **All mining zones** groups every cell in the pinned region by its mining profile. Percentages show the share of the region covered by each profile. The browser saves your world and a pin for each world. Reloading hides mining spoilers again.
+
+The grid runs from 0 to 511 on each axis, with the origin at the top left. These are map indices. For coverage, build details and known gaps, see the [map data notes](docs/game-data.md#planet-map).
 
 ## Run with Docker
 
@@ -37,7 +46,7 @@ The image builds with Node 24 and serves static files through Nginx. Document re
 
 The diagram, calculator, rocket missions and IC10 editor save your work in this browser. Phase links open the specified substance and conditions. Once you edit a linked chart, reloading restores your edits. A different browser, hostname, protocol or port has separate storage. Export anything you need to keep before clearing site data.
 
-The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other three tools work entirely from this server.
+The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other four tools work entirely from this server.
 
 ## Develop and verify
 
