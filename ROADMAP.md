@@ -13,6 +13,7 @@
 
 - [x] Zoom temperature and pressure independently. Pan with a middle mouse drag or the touchscreen Pan control.
 - [x] Snap the probe to visible phase boundaries while dragging.
+- [x] Restore phase comparisons, calculator inputs, rocket views and IC10 drafts after reloading.
 
 ## Later releases
 
