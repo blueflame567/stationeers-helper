@@ -7,6 +7,7 @@ An independent, self-hosted workbench for Stationeers. The current reference is 
 | Page | What you can do |
 | --- | --- |
 | **Phase Diagram** · `/` | Click or drag to move the probe, or focus the plot and use the arrow keys. Hold Shift for larger steps. Pick a substance by name or tick several boxes to compare curves. Select a comparison row to inspect its properties. |
+| **[Calculators](https://stationeershelper.com/calculators)** · `/calculators` | Search nine tools by name, category or symptom. Try “pipes burst at night” or “no power”. |
 | **Gas Calculator** · `/gas` | Solve for pressure, volume, temperature or molar amount. Set a vessel size, enter mixture parts and follow a phase link to inspect that gas at the calculated conditions. |
 | **Planet Map** · `/map` | Browse 396 regions across Mars, the Moon, Europa, Mimas, Venus and Vulcan. Search by region, pin a location and optionally reveal deep-mining zones. |
 | **IC10 Simulator** · `/ic10` | Write IC10, attach devices and run or step through code. The editor uses the [Stationeers Code Simulator](https://github.com/Stationeers-ic/stationeers-code-simulator) with its own local saves. |
@@ -16,6 +17,26 @@ Use the magnifying glass on the diagram to zoom the temperature (X) and pressure
 Once zoomed, hold the middle mouse button and drag to pan. On a touchscreen, switch on **Pan** and drag with one finger. Switch **Pan** off to move the probe again. If you pan past the probe, **Center probe** brings it back into view at the current zoom.
 
 Turn on **Snap** below the diagram to follow the closest visible phase boundary across all selected substances. The probe names the active substance above its readings. In a comparison, diamonds mark intersections. Click or drag within 10 pixels of a diamond to see both substances and their exact crossing conditions. If all boundaries are outside the zoomed view, the probe moves freely.
+
+## Calculators
+
+Choose a tool, replace the sample readings with your own and look for the result alongside the inputs. On a phone, **View result** jumps to the explanation. Select **How this works** for assumptions and formulas. Each page saves its inputs in this browser. **Reset** restores the starting example for that tool.
+
+| Tool | Example question |
+| --- | --- |
+| [Room Pressure](https://stationeershelper.com/calculators/room) | How much gas or ice will fill this room, and how long will it take? |
+| [Pipe Safety](https://stationeershelper.com/calculators/pipes) | Which component changes phase first overnight? |
+| [Gas Mixer](https://stationeershelper.com/calculators/mixer) | Which dial setting accounts for different inlet temperatures? |
+| [Gas Calculator](https://stationeershelper.com/gas) | How many moles are in my tank? |
+| [Power & Batteries](https://stationeershelper.com/calculators/power) | Do I need storage or more generation? |
+| [Circuit Load](https://stationeershelper.com/calculators/circuits) | Which loads should run at different times? |
+| [Furnace & Alloys](https://stationeershelper.com/calculators/alloys) | Can this furnace and stock produce my requested batch? |
+| [Deep Mining](https://stationeershelper.com/calculators/mining) | How many centrifuges can keep up with the observed ore rate? |
+| [Grow Lights](https://stationeershelper.com/calculators/lights) | Can these plants share one timer? |
+
+Use **Check pipe safety** from either gas tool, then enter the expected low temperature. If the mixture crosses a boundary, open that point in the Phase Diagram. **Check peak circuit loads** sends the power calculator’s equipment list to Circuit Load. Verify which loads can run together. **Keep these inputs** accepts a preview and **Restore previous** discards it. Transfers use a URL fragment and include the copied readings. Later changes stay in the current tool.
+
+The tools use a supported game snapshot and measurements you provide. See [calculator data and limitations](docs/game-data.md#calculator-data) before relying on an estimate.
 
 ## Planet Map
 
@@ -47,7 +68,7 @@ The image builds with Node 24 and serves static files through Nginx. Document re
 
 The diagram, calculator, map and IC10 editor save your work in this browser. Phase links open the specified substance and conditions. Once you edit a linked chart, reloading restores your edits. A different browser, hostname, protocol or port has separate storage. Export anything you need to keep before clearing site data.
 
-The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other three tools work entirely from this server.
+The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other tools work entirely from this server.
 
 Rocket Planner is disabled. Old `/rockets` bookmarks open the Phase Diagram and existing mission saves stay in the browser. To restore the planner, set `rocketPlannerEnabled` in [src/features.ts](src/features.ts) to `true` and rebuild. The source and tests remain in the repository.
 

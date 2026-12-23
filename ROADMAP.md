@@ -18,9 +18,11 @@
 - [x] Add a hidden visitor to the About dialog. Closing the dialog resets the surprise.
 - [x] Explore six worlds by region, inspect local deposits and compare all pinned-region mining zones with spoilers off by default.
 - [x] Disable Rocket Planner while keeping its code, tests and existing mission saves.
+- [x] Group nine calculators in a searchable hub. Add eight troubleshooting tools, local saves and transfers between related tools.
 
 ## Later releases
 
 - Recheck constants and construction rules with each Stationeers update.
 - Add saved gas recipes and comparisons between operating points.
+- Evaluate water reserves, heat balance, suit endurance, airlock cycles and trader requirements against future game builds.
 - Extend rocket build plans with mission estimates after validating flight data.

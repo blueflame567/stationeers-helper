@@ -10,6 +10,8 @@ Build a self-hosted Stationeers workbench with directly linkable tools. Keep cal
 6. **Ship and verify.** Provide a production Dockerfile, Compose service, smoke checks and setup guide. Check desktop and mobile behavior, direct routes, simulator assets and calculation tests. Commit each milestone, then publish the finished repository on GitHub and verify the remote revision.
 7. **Map six worlds.** Join named regions with deep-mining profiles at the source grid resolution. Generate data tables without bundling game assets. Draw an interactive map, keep ores hidden by default, and test point lookups, whole-region summaries and touch controls before staging and deploying.
 
+8. **Launch the calculator collection.** Verify game data, add symptom search, connect related calculations and ship all eight new tools together after testing calculation boundaries, storage, mobile layouts and deployed paths.
+
 ## Acceptance criteria
 
 - In-game units and build provenance are visible, with approximations explicitly identified.

@@ -10,7 +10,15 @@ body:
       options:
         - Phase Diagram
         - Gas Calculator
-        - Rocket Planner
+        - Calculator search
+        - Room Pressure
+        - Pipe Safety
+        - Gas Mixer
+        - Power and Batteries
+        - Circuit Load
+        - Furnace and Alloys
+        - Deep Mining
+        - Grow Lights
         - Planet Map
         - IC10 Simulator
         - Deployment or navigation
