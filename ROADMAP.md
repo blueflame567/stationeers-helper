@@ -12,6 +12,7 @@
 ## Shipped improvements
 
 - [x] Zoom temperature and pressure independently. Pan with a middle mouse drag or the touchscreen Pan control.
+- [x] Snap the probe to visible phase boundaries while dragging.
 
 ## Later releases
 
