@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type PointerEvent } from "react"
 import { Crosshair, Droplets, Snowflake, Wind } from "lucide-react"
 import { armstrong, saturation, type Substance } from "../physics/substances"
 import { linearTicks, pressureTicks, type Axis, type Zoom } from "./axes"
+import { snapToBoundary } from "./snap"
 import {
   displayPressure,
   displayTemp,
@@ -21,6 +22,7 @@ type Props = {
   point: Point
   onChange: (next: Point) => void
   panMode: boolean
+  snap: boolean
   onPan: (x: Zoom, y: Zoom) => void
   onCenter: () => void
   tempAxis: Axis
@@ -37,6 +39,7 @@ export default function Chart({
   point,
   onChange,
   panMode,
+  snap,
   onPan,
   onCenter,
   tempAxis,
@@ -95,7 +98,7 @@ export default function Chart({
   function pointer(e: PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect()
     const frac = clamp((bottom - (e.clientY - rect.top)) / height, 0, 1)
-    return {
+    const next = {
       k: clamp(
         round(tempAxis.value(clamp((e.clientX - rect.left - left) / width, 0, 1)), 3),
         minK,
@@ -103,6 +106,7 @@ export default function Chart({
       ),
       p: clamp(round(pressureAxis.value(frac), 5), minP, maxP),
     }
+    return snap ? snapToBoundary(s, next, tempAxis, pressureAxis, width, height) : next
   }
   const label = (name: keyof typeof phases, cx: number, cy: number) => {
     const Icon = phases[name]

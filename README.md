@@ -13,6 +13,8 @@ Use the magnifying glass on the diagram to zoom the temperature (X) and pressure
 
 Once zoomed, hold the middle mouse button and drag to pan. On a touchscreen, switch on **Pan** and drag with one finger. Switch **Pan** off to move the probe again. If you pan past the probe, **Center probe** brings it back into view at the current zoom.
 
+Turn on **Snap** below the diagram to drag the probe along the nearest visible phase boundary. In a comparison, select a substance in the probe panel to follow its lines. If all boundaries are outside the zoomed view, the probe moves freely.
+
 ## Run with Docker
 
 A regular checkout includes the IC10 source. You need Docker with the Compose plugin. No game installation, database or API key is required.

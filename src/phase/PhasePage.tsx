@@ -5,6 +5,7 @@ import {
   FlaskConical,
   Gauge,
   Hand,
+  Magnet,
   Maximize2,
   Minus,
   Minimize2,
@@ -188,6 +189,7 @@ export default function PhasePage() {
   const [xZoom, setXZoom] = useState(fit)
   const [yZoom, setYZoom] = useState(fit)
   const [panSelected, setPanSelected] = useState(false)
+  const [snap, setSnap] = useState(false)
   const zoomed = xZoom.factor > 1 || yZoom.factor > 1
   const panMode = zoomed && panSelected
   function setAxes(x: Zoom, y: Zoom) {
@@ -227,6 +229,7 @@ export default function PhasePage() {
   }
   function reset() {
     fitAxes()
+    setSnap(false)
     setPoint(defaults)
     setScale("Log")
     setTemp("K")
@@ -308,7 +311,7 @@ export default function PhasePage() {
           ) : (
             <>
               <Chart
-                {...{ s, selected, point, tempAxis, pressureAxis, tUnit, pUnit, scale, panMode }}
+                {...{ s, selected, point, tempAxis, pressureAxis, tUnit, pUnit, scale, panMode, snap }}
                 onPan={setAxes}
                 onCenter={() =>
                   setAxes({ factor: xZoom.factor, center: k }, { factor: yZoom.factor, center: p })
@@ -331,13 +334,26 @@ export default function PhasePage() {
                     ))}
                   </div>
                 )}
+                <button
+                  className="outlined snap-toggle"
+                  aria-pressed={snap}
+                  title={"Snap to " + s.name + " phase boundaries"}
+                  onClick={() => {
+                    setSnap(!snap)
+                    setPanSelected(false)
+                  }}
+                >
+                  <Magnet size={15} /> Snap
+                </button>
                 <span>
                   {panMode ? <Hand size={14} /> : <MousePointer2 size={14} />}
                   {panMode
                     ? "Drag to pan · Turn Pan off to probe"
-                    : zoomed
-                      ? "Drag to probe · Middle-drag to pan"
-                      : "Click or drag to move the probe"}
+                    : snap
+                      ? "Drag along " + s.name + " boundaries"
+                      : zoomed
+                        ? "Drag to probe · Middle-drag to pan"
+                        : "Click or drag to move the probe"}
                 </span>
               </div>
             </>

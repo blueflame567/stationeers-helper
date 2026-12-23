@@ -113,6 +113,29 @@ test.describe("touchscreen", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   })
 })
+test("Snap follows the vapor curve during a drag and releases on toggle", async ({ page }) => {
+  await page.goto("/")
+  const snap = page.getByRole("button", { name: "Snap", exact: true })
+  await snap.click()
+  const box = (await page.locator(".plot > svg").boundingBox())!
+  const temp = page.getByRole("spinbutton", { name: "Temperature" })
+  const pressure = page.getByRole("spinbutton", { name: "Pressure" })
+  const verify = async () => {
+    const k = Number(await temp.inputValue())
+    const p = Number(await pressure.inputValue())
+    expect(p).toBeCloseTo(2.6854996004e-11 * k ** 6.49214937325, -1)
+    return k
+  }
+  await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.45)
+  await page.mouse.down()
+  const start = await verify()
+  await page.mouse.move(box.x + box.width * 0.61, box.y + box.height * 0.28, { steps: 8 })
+  await page.mouse.up()
+  expect(await verify()).toBeGreaterThan(start + 10)
+  await snap.click()
+  await page.locator(".plot > svg").click({ position: { x: 130, y: 50 } })
+  expect(Number(await temp.inputValue())).toBeLessThan(30)
+})
 test("gas calculation and phase link", async ({ page }) => {
   await page.goto("/gas")
   await expect(page.locator(".answer output")).toContainText("249.42906")

@@ -1,6 +1,25 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { axisWindow, fit, linearTicks, pressureTicks } from "../src/phase/axes.ts"
+import { snapToBoundary } from "../src/phase/snap.ts"
+import { substances, saturation } from "../src/physics/substances.ts"
+
+test("snap uses the exact visible boundaries on linear and log charts", () => {
+  const s = substances[0]
+  const x = axisWindow(225, 140, fit)
+  for (const log of [true, false]) {
+    const y = axisWindow(7000, 100, fit, log)
+    const snap = (k: number, p: number) => snapToBoundary(s, { k, p }, x, y, 800, 400)
+    assert.deepEqual(snap(20, 6.4), { k: 20, p: 6.3 })
+    assert.equal(snap(56, 500).k, s.freeze)
+    assert.equal(snap(s.critical + 1, 6900).k, s.critical)
+    const result = snap(120, saturation(s, 120) + 5)
+    assert.equal(result.p, saturation(s, result.k))
+    assert.ok(Math.abs(result.k - 120) < 1)
+    const off = axisWindow(225, 210, { factor: 16, center: 210 })
+    assert.deepEqual(snapToBoundary(s, { k: 210, p: 100 }, off, y, 800, 400), { k: 210, p: 100 })
+  }
+})
 
 test("panning leaves the probe in place, respects bounds and shifts in axis units", () => {
   const t = axisWindow(200, 75, { factor: 4, center: 75 })
