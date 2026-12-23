@@ -326,9 +326,10 @@ test("hidden passenger only appears after five build taps and resets on close", 
 })
 test("every route fits a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
-  for (const path of ["/", "/ic10", "/gas", "/rockets"]) {
+  for (const path of ["/", "/ic10", "/gas", "/rockets", "/map"]) {
     await page.goto(path)
     await expect(page.getByRole("navigation")).toBeVisible()
+    if (path === "/map") await expect(page.getByRole("application")).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(
       360,

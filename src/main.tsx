@@ -1,8 +1,9 @@
 import { createRoot } from "react-dom/client"
-import { useRef, useState } from "react"
+import { lazy, Suspense, useRef, useState } from "react"
 import OrbitKitten from "./OrbitKitten"
 import {
   ChartSpline,
+  Map as MapIcon,
   Calculator,
   Rocket,
   Cpu,
@@ -21,6 +22,7 @@ import RocketPage from "./rocket/RocketPage"
 import { gameBuild } from "./physics/substances"
 
 const repository = "https://github.com/blueflame567/stationeers-helper"
+const MapPage = lazy(() => import("./map/MapPage"))
 
 function SimulatorPage() {
   return (
@@ -50,6 +52,14 @@ const pages = [
     Icon: Rocket,
     Page: RocketPage,
     description: "Assemble a rocket, check its configuration and total the kits for your build.",
+  },
+  {
+    href: "/map",
+    title: "Planet Map",
+    Icon: MapIcon,
+    Page: MapPage,
+    description:
+      "Explore six worlds. Hover for local details or pin a region to inspect its mining zones.",
   },
   { href: "/ic10", title: "IC10 Simulator", Icon: Cpu, Page: SimulatorPage, description: "" },
 ]
@@ -113,7 +123,9 @@ function App() {
             </button>
           </div>
         )}
-        <Page />
+        <Suspense fallback={<p role="status">Loading map…</p>}>
+          <Page />
+        </Suspense>
       </main>
       <dialog
         ref={info}

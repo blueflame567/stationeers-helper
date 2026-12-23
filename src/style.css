@@ -410,7 +410,7 @@ dialog::backdrop {
   border-radius: 8px;
   font-size: 13px;
 }
-@media (max-width: 1080px) {
+@media (max-width: 1170px) {
   .wrap {
     width: 94%;
   }
@@ -432,7 +432,7 @@ dialog::backdrop {
     gap: 4px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .top-inner {
     flex-wrap: wrap;
     gap: 0;
@@ -452,7 +452,7 @@ dialog::backdrop {
     width: 93%;
   }
 }
-@media (max-width: 620px) {
+@media (max-width: 690px) {
   :root {
     --gap: 14px;
   }
@@ -472,6 +472,9 @@ dialog::backdrop {
   }
   nav a {
     flex-direction: column;
+    white-space: normal;
+    text-align: center;
+    flex: 1;
     letter-spacing: -0.25px;
     font-size: clamp(9px, 2.6vw, 12px);
     justify-content: center;

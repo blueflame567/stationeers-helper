@@ -11,6 +11,7 @@ body:
         - Phase Diagram
         - Gas Calculator
         - Rocket Planner
+        - Planet Map
         - IC10 Simulator
         - Deployment or navigation
     validations:

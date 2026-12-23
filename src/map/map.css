@@ -1,0 +1,410 @@
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.58fr) minmax(0, 2fr) minmax(286px, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "world chart toggle" "world chart info";
+  align-items: start;
+  gap: var(--gap);
+}
+.map-chart {
+  grid-area: chart;
+  min-width: 0;
+  overflow: hidden;
+}
+.map-surface {
+  position: relative;
+}
+.map-surface canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  touch-action: pan-y;
+  outline-offset: -3px;
+}
+.map-surface .can-pan {
+  cursor: grab;
+  touch-action: none;
+}
+.map-surface .can-pan:active {
+  cursor: grabbing;
+}
+.map-pin,
+.map-tip {
+  pointer-events: none;
+  position: absolute;
+}
+.map-pin {
+  width: 13px;
+  height: 13px;
+  background: var(--mint);
+  border: 2px solid white;
+  border-radius: 100%;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 4px #101419a6,
+    0 0 0 5px #ffffff87;
+}
+.map-tip {
+  max-width: 46%;
+  min-width: min(125px, 44%);
+  background: #11151af5;
+  box-shadow: 0 4px 16px #0005;
+  border: 1px solid #758591;
+  border-radius: 8px;
+  padding: 10px 13px;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.map-tip span {
+  color: var(--mint);
+}
+.map-tip small,
+.map-info small,
+.map-tools output {
+  color: #c4ccd5;
+  font: 12px var(--mono);
+}
+.map-tools,
+.map-place span,
+.deposits li span,
+.pin-ore,
+.map-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.map-tools {
+  padding: 9px 14px;
+  gap: 4px;
+  background: var(--card);
+}
+.map-tools button {
+  color: var(--sub);
+  height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.map-tools button:first-child {
+  margin-right: auto;
+}
+.map-tools button[aria-pressed="true"] {
+  color: var(--mint);
+  background: var(--mint-bg);
+}
+.map-tools button:last-child {
+  margin-left: 4px;
+}
+.map-tools output {
+  min-width: 32px;
+  text-align: center;
+  color: var(--fg);
+}
+.world-picker {
+  grid-area: world;
+  display: grid;
+  gap: 6px;
+  padding: 11px;
+}
+.world-picker h2 {
+  margin: 9px 8px 12px;
+}
+.world-picker button {
+  padding: 13px 10px;
+  gap: 12px;
+  justify-content: start;
+  text-align: left;
+  border-radius: 9px;
+  border: 1px solid transparent;
+}
+.world-picker button:hover {
+  background: #ffffff06;
+}
+.world-picker button[aria-pressed="true"] {
+  color: var(--mint);
+  background: var(--mint-bg);
+  border-color: #296857;
+}
+.world-picker small,
+.ore-switch small {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 440;
+  margin-top: 4px;
+}
+.world-picker select {
+  display: none;
+}
+.planet {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 22% 20%, #ffffff63, transparent 46%),
+    radial-gradient(ellipse at 67% 52%, #140a1b38 0 8%, transparent 9%),
+    radial-gradient(ellipse at 35% 64%, #ffffff29 0 11%, transparent 12%),
+    repeating-linear-gradient(166deg, transparent 0 3px, #200b211a 4px 6px, transparent 8px 11px),
+    var(--planet);
+  box-shadow:
+    inset -5px -5px 9px #090917a6,
+    inset 1px 1px 2px #ffffff70,
+    0 2px 6px #0004;
+}
+.ore-switch {
+  grid-area: toggle;
+  align-self: stretch;
+  gap: 12px;
+  padding: 16px 20px;
+  text-align: left;
+  justify-content: start;
+  font-weight: 610;
+}
+.ore-switch svg {
+  color: var(--sub);
+}
+.ore-switch i {
+  margin-left: auto;
+  position: relative;
+  background: #404953;
+  width: 38px;
+  height: 22px;
+  border-radius: 16px;
+}
+.ore-switch i:before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  background: white;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transition: transform 0.16s;
+}
+.ore-switch[aria-checked="true"] i {
+  background: var(--mint);
+}
+.ore-switch[aria-checked="true"] i:before {
+  background: #112520;
+  transform: translateX(16px);
+}
+.ore-switch[aria-checked="true"] svg {
+  color: var(--mint);
+}
+.map-info {
+  grid-area: info;
+  padding: 20px;
+  min-width: 0;
+}
+.region-picker {
+  position: relative;
+}
+.region-picker > svg {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  color: var(--sub);
+}
+.region-picker input {
+  width: 100%;
+  padding: 0 10px 0 36px;
+  height: 40px;
+  border-radius: 8px;
+  background: #101419;
+  border: 1px solid #343a43;
+  font-size: 13px;
+}
+.region-menu {
+  position: absolute;
+  z-index: 2;
+  top: 44px;
+  left: 0;
+  right: 0;
+  padding: 5px;
+  max-height: 255px;
+  overflow: auto;
+  background: #20252c;
+  border: 1px solid #414854;
+  border-radius: 9px;
+  box-shadow: 0 8px 24px #0006;
+}
+.region-menu button,
+.region-menu p {
+  font-size: 13px;
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px;
+  text-align: left;
+  border-radius: 5px;
+}
+.region-menu button:hover,
+.region-menu button:focus-visible {
+  background: var(--mint-bg);
+  color: var(--mint);
+}
+.map-place {
+  margin: 22px 0 17px;
+}
+.map-place span {
+  font-size: 12px;
+  color: var(--sub);
+  gap: 5px;
+}
+.map-place svg {
+  color: var(--mint);
+}
+.map-place h2 {
+  margin-top: 9px;
+  font-size: 21px;
+}
+.ore-locked {
+  padding: 23px 15px;
+  text-align: center;
+  background: #11151a;
+  border: 1px dashed #353d45;
+  border-radius: 9px;
+}
+.ore-locked svg {
+  color: var(--sub);
+}
+.ore-locked h3 {
+  margin: 9px 0 6px;
+}
+.map-info p {
+  font-size: 12px;
+}
+.map-hint {
+  margin-top: 20px;
+  padding-top: 16px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+}
+.map-hint svg {
+  margin-top: 2px;
+}
+.pin-ore {
+  padding: 13px 14px;
+  gap: 12px;
+  color: var(--mint);
+  background: var(--mint-bg);
+  border-radius: 9px;
+  margin-bottom: 24px;
+}
+.pin-ore span {
+  display: block;
+  color: #aad6ca;
+  margin-bottom: 3px;
+  font-size: 12px;
+}
+.pin-ore strong {
+  font-weight: 570;
+}
+.deposits ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+.deposits li {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.deposits li i {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+.area-bar {
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 5px;
+  background: #313740;
+  overflow: hidden;
+}
+.area-bar div {
+  height: 100%;
+  min-width: 1px;
+  border-radius: 5px;
+}
+@media (max-width: 1010px) {
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr) 285px;
+    grid-template-areas: "world toggle" "chart info";
+    gap: 14px;
+  }
+  .world-picker {
+    padding: 0;
+    align-self: stretch;
+  }
+  .world-picker button,
+  .world-picker h2 {
+    display: none;
+  }
+  .world-picker select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    background: var(--card);
+    border: none;
+    border-radius: 12px;
+    height: 100%;
+    min-height: 50px;
+    padding: 0 12px;
+    font-weight: 560;
+  }
+  .ore-switch {
+    padding: 11px 15px;
+  }
+  .ore-switch small {
+    display: none;
+  }
+  .map-info {
+    padding: 16px;
+  }
+}
+@media (max-width: 780px) {
+  .map-layout {
+    grid-template-areas: "world toggle" "chart chart" "info info";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ore-switch {
+    font-size: 13px;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .world-picker select {
+    font-size: 13px;
+    padding: 0 6px;
+  }
+  .region-menu {
+    top: auto;
+    bottom: 44px;
+  }
+}
+@media (max-width: 450px) {
+  .map-layout {
+    gap: 10px;
+  }
+  .ore-switch svg {
+    display: none;
+  }
+  .map-tools {
+    gap: 1px;
+    padding: 6px;
+  }
+  .map-tools button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 0 6px;
+  }
+  .map-tip {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+}
