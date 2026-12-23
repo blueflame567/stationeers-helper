@@ -52,6 +52,8 @@ npm run test:ui
 
 The browser suite starts a local preview by default. Set `TEST_URL` to a running deployment to exercise the same flows there. Tests use isolated browser contexts. CI builds the Docker image and runs the suite on every push and pull request.
 
+To check a diagram update on a running instance, run `npm run test:ui -- --grep "axis zoom"` with `TEST_URL` set. The check verifies that changing one axis leaves the other scale intact, preserves the probe temperature and restores both scales with **Fit**.
+
 Run `npm run simulator` to rebuild the editor after changing its integration. The upstream source lives in [vendor/ic10](vendor/ic10) at [0652526](https://github.com/Stationeers-ic/stationeers-code-simulator/commit/065252655f63604db887211088a3fb2d045b96d1). The [MIT notice](vendor/ic10/LICENSE) also ships at `/simulator/LICENSE.txt`. [The build script](scripts/ic10.mjs) adapts routing, layout and local saves, and leaves out the upstream analytics and social embeds. The pinned interpreter may lack newer game instructions.
 
 ## Project guide
