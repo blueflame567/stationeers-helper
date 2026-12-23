@@ -12,6 +12,8 @@ import {
 } from "lucide-react"
 import { isRecord, readSnapshot, useSnapshot } from "../storage"
 import { gameBuild } from "../physics/substances"
+import { displayTemp, kelvin, displayPressure, pressureKPa, round } from "../physics/units"
+import { Segments } from "../shared"
 import { type Entry } from "./catalog"
 import { active, calculate, check, fmt, type Field, type Values, type Result } from "./model"
 import { incoming, tools } from "./tools"
@@ -36,7 +38,7 @@ function load(entry: Entry) {
     }) ?? {}
   try {
     const values = incoming(entry.slug, location.hash)
-    return { saved, preview: values, invalid: false }
+    return { saved, preview: values ? { ...saved, ...values } : undefined, invalid: false }
   } catch {
     return { saved, preview: undefined, invalid: true }
   }
@@ -84,7 +86,7 @@ function Readout({ result, error }: { result?: Result; error: string }) {
           {warning ? <TriangleAlert size={18} /> : <CheckCircle2 size={18} />}
           {warning ? "Check these conditions" : "Next steps"}
         </h3>
-        {advice.map((line) => (
+        {Array.from(new Set(advice)).map((line) => (
           <p key={line}>{line}</p>
         ))}
       </div>
@@ -129,22 +131,38 @@ export default function CalculatorPage({ entry }: { entry: Entry }) {
   } catch (e) {
     error = (e as Error).message
   }
+  function setInputs(next: Values) {
+    if (preview) setPreview(next)
+    else setDraft(next)
+  }
   function update(f: Field, value: string) {
     const next = { ...data, [f.key]: value, ...f.options?.find((o) => o.value === value)?.apply }
     for (const field of fields) {
       if (field.options?.some((o) => o.apply && Object.hasOwn(o.apply, f.key)))
         next[field.key] = "Custom"
     }
-    if (preview) setPreview(next)
-    else setDraft(next)
+    setInputs(next)
   }
   function leavePreview() {
     setPreview(undefined)
     setInvalid(false)
     history.replaceState(null, "", location.pathname)
   }
+  const tempUnit = data.tempUnit === "°C" ? "°C" : "K"
+  const pressureUnit = data.pressureUnit === "MPa" ? "MPa" : "kPa"
   function input(f: Field) {
     const val = values[f.key]
+    const unit = f.unit === "K" ? tempUnit : f.unit === "kPa" ? pressureUnit : f.unit
+    const show = (n: number) =>
+      unit === "°C" ? round(displayTemp(n, unit), 9) : unit === "MPa" ? displayPressure(n, unit) : n
+    const base = (s: string) =>
+      s === ""
+        ? s
+        : unit === "°C"
+          ? String(round(kelvin(+s, unit), 9))
+          : unit === "MPa"
+            ? String(pressureKPa(+s, unit))
+            : s
     return (
       <label className="calc-input" key={f.key}>
         <span>{f.label}</span>
@@ -162,14 +180,14 @@ export default function CalculatorPage({ entry }: { entry: Entry }) {
               type="number"
               aria-label={f.label}
               step={f.integer ? 1 : "any"}
-              min={f.min}
-              max={f.max}
-              value={val}
+              min={show(f.min!)}
+              max={show(f.max!)}
+              value={val === "" || unit === f.unit ? val : show(+val)}
               placeholder={f.optional ? "Optional" : "Enter value"}
               aria-invalid={!!check([f], values)}
-              onChange={(e) => update(f, e.target.value)}
+              onChange={(e) => update(f, base(e.target.value))}
             />
-            {f.unit && <span>{f.unit}</span>}
+            {unit && <span>{unit}</span>}
           </span>
         )}
       </label>
@@ -183,7 +201,10 @@ export default function CalculatorPage({ entry }: { entry: Entry }) {
           <p>
             {invalid
               ? "This transfer was invalid. Your saved inputs are unchanged."
-              : "Previewing copied values. Your previous inputs are still saved."}
+              : "Previewing copied values. Your previous inputs are still saved." +
+                (entry.slug === "circuits"
+                  ? " Shift A is day and Shift B is night. Confirm which devices can run together."
+                  : " Check the pipe type and expected low.")}
           </p>
           {preview && (
             <button
@@ -237,6 +258,23 @@ export default function CalculatorPage({ entry }: { entry: Entry }) {
               </button>
             </div>
           </div>
+          {fields.some((f) => f.unit === "K") && (
+            <div className="calc-units">
+              Input units
+              <Segments
+                label="Temperature input unit"
+                options={["K", "°C"]}
+                value={tempUnit}
+                onChange={(tempUnit) => setInputs({ ...data, tempUnit })}
+              />
+              <Segments
+                label="Pressure input unit"
+                options={["kPa", "MPa"]}
+                value={pressureUnit}
+                onChange={(pressureUnit) => setInputs({ ...data, pressureUnit })}
+              />
+            </div>
+          )}
           {sections.map((s) => {
             const parts = s.fields.filter((f) => f.unit === "parts")
             const total = parts.reduce((n, f) => n + +values[f.key], 0)

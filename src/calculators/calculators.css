@@ -445,3 +445,18 @@
     transition: none;
   }
 }
+.calc-units {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0 var(--pad) 16px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.calc-units .segments button {
+  padding: 0 9px;
+}
+.calc-units .segments button[aria-pressed="true"] {
+  color: var(--mint);
+}

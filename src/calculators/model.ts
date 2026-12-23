@@ -61,6 +61,7 @@ export function check(fields: Field[], v: Values) {
     } else if (raw === "" && f.optional) continue
     else if (
       !raw?.trim() ||
+      !/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) ||
       !Number.isFinite(+raw) ||
       +raw < f.min! ||
       +raw > f.max! ||

@@ -62,7 +62,8 @@ export const power: Tool = {
         if (v["period" + i] !== "Night") day += avg
         if (v["period" + i] !== "Day") night += avg
         for (const key of ["watts", "device", "qty"]) copy[key + i] = v[key + i]
-        copy["shift" + i] = "Always"
+        copy["shift" + i] =
+          v["period" + i] === "Day" ? "Shift A" : v["period" + i] === "Night" ? "Shift B" : "Always"
       }
     } else {
       day = +v.dayW
@@ -73,8 +74,10 @@ export const power: Tool = {
       drain = night - +v.dark,
       need = Math.max(0, drain * +v.night)
     const surplus = (+v.output * +v.panels + +v.extra - day) * +v.day
-    const shortage = Math.max(0, need - charge),
-      gap = Math.max(0, need - surplus)
+    const shortage = Math.max(0, need - charge)
+    const nightSurplus = Math.max(0, -drain * +v.night)
+    const gap = Math.max(0, need - surplus - nightSurplus)
+    const daytimeShortage = Math.max(0, -surplus - Math.min(bank, charge + nightSurplus))
     const rows: Reading[] = [
       ["Day / night demand", fmt(day) + " / " + fmt(night) + " W"],
       ["Charge at dusk", fmt(charge / 1000) + " kJ"],
@@ -98,11 +101,17 @@ export const power: Tool = {
           "% charge or more. Check charging limits and daylight use.",
       )
     if (shortage) rows.push(["Time short", time(shortage / drain)])
+    if (daytimeShortage)
+      advice.push(
+        "At dawn the bank cannot cover the daytime deficit. Add at least " +
+          fmt(daytimeShortage / +v.day) +
+          " W of daytime supply to get through daylight.",
+      )
     if (gap)
       advice.push(
         "Gain " +
           fmt(gap / +v.day) +
-          " W of daytime surplus to cover the nightly drain" +
+          " W of daytime generation to balance daily use" +
           (+v.output > 0
             ? " (about " + Math.ceil(gap / (+v.day * +v.output)) + " more panels at this average)."
             : "."),
@@ -113,7 +122,7 @@ export const power: Tool = {
       headline: "Estimated night runtime",
       value: drain > 0 ? time(charge / drain) : "No drain",
       rows,
-      warning: !!(shortage || gap),
+      warning: !!(shortage || gap || daytimeShortage),
       advice,
       meter: { label: "Night covered at dusk", fraction: need ? Math.min(1, charge / need) : 1 },
       formula:

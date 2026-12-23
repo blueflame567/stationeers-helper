@@ -8,6 +8,29 @@ import { mixValues } from "../src/calculators/mixture.ts"
 import { phaseAt, substances, gameBuild, boiling } from "../src/physics/substances.ts"
 import data from "../src/calculators/data.json" with { type: "json" }
 const run = (tool: string, v: Values = {}) => calculate(tools[tool], v)
+test("night generation can cover a daytime shortfall if storage is sufficient", () => {
+  const v = {
+    source: "Measured averages",
+    panels: "0",
+    dayW: "100",
+    nightW: "0",
+    dark: "100",
+    charge: "0",
+  }
+  assert.equal(run("power", v).warning, false)
+  assert.equal(run("power", { ...v, capacity: "10" }).warning, true)
+})
+test("transfers respect day and night shifts and reject altered device presets", () => {
+  const hash = new URL(
+    run("power", { period1: "Day", period2: "Night" }).link!.href,
+    "https://example.test",
+  ).hash
+  const v = incoming("circuits", hash)!
+  assert.equal(run("circuits", v).value, "150 W")
+  assert.throws(() =>
+    incoming("circuits", "#v1=" + encodeURIComponent(JSON.stringify({ ...v, watts1: "123" }))),
+  )
+})
 const row = (tool: string, v: Values, key: string) => Object.fromEntries(run(tool, v).rows)[key]
 test("all eight tools match the game snapshot and reject missing readings", () => {
   assert.equal(data.build, gameBuild)
@@ -26,7 +49,7 @@ test("room fill uses both temperatures, net flow, whole ice and vacuum", () => {
   const v = { volume: "1000", target: "24.9432", final: "300", flow: "2", ice: "Oxite" }
   assert.equal(run("room", v).value, "10 mol")
   assert.equal(row("room", v, "Estimated fill time"), "5 s")
-  assert.equal(row("room", v, "Oxite required"), "1 units")
+  assert.equal(row("room", v, "Oxite required"), "1 unit")
   assert.equal(run("room", { ...v, pressure: v.target, temp: "150" }).headline, "Gas to remove")
   assert.equal(run("room", { ...v, pressure: v.target, temp: "300" }).headline, "Target met")
   assert.match(run("room", { ...v, flow: "0" }).advice[0], /No net flow/)

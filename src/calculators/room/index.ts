@@ -54,7 +54,7 @@ export const room: Tool = {
       if (v.ice !== "Piped gas") {
         const n = Math.ceil(need / 25)
         rows.push(
-          [v.ice + " required", fmt(n) + " units"],
+          [v.ice + " required", fmt(n) + (n === 1 ? " unit" : " units")],
           ["Stacks of 50", fmt(Math.ceil(n / 50))],
           ["Pressure after whole units", fmt(((start + n * 25) * R * +v.final) / volume) + " kPa"],
         )
@@ -76,7 +76,7 @@ export const room: Tool = {
       value: fmt(Math.abs(need)) + " mol",
       rows,
       advice,
-      warning: need < 0 || (need > 0 && v.flow === "0"),
+      warning: need < 0 || (need > 0 && v.flow !== "" && +v.flow === 0),
       formula:
         "Moles = pressure × volume ÷ (8.3144 × kelvin). Subtract current from target. Time assumes steady net flow and a uniform gas phase without reactions or losses.",
     }

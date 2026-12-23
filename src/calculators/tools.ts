@@ -35,6 +35,13 @@ export function incoming(slug: string, hash: string) {
       (!(x === "" && slug === "pipes" && ["cold", "temp", "pressure"].includes(k)) && check([f], v))
     )
       throw Error("Invalid field.")
+    if (slug === "pipes" && (k === "mode" || k === "liquid" || (k === "pmix" && x !== "Custom")))
+      throw Error("Unexpected pipe setting.")
+    if (slug === "circuits" && !/^(qty|device|shift|watts|groups)/.test(k))
+      throw Error("Unexpected circuit setting.")
+    const preset = f.options?.find((o) => o.value === x)?.apply
+    if (preset && Object.entries(preset).some(([key, value]) => data[key] !== value))
+      throw Error("Preset and reading do not match.")
   }
   if (
     slug === "pipes" &&
