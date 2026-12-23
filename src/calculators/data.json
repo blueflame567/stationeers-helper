@@ -1,0 +1,264 @@
+{
+  "build": "0.2.6437.27829",
+  "recipes": [
+    {
+      "name": "Steel",
+      "advanced": false,
+      "parts": {
+        "Iron": 0.75,
+        "Carbon": 0.25
+      },
+      "scale": 1.0,
+      "limits": [
+        900.0,
+        99999.0,
+        1000.0,
+        99999.0
+      ]
+    },
+    {
+      "name": "Steel",
+      "advanced": false,
+      "parts": {
+        "Iron": 0.75,
+        "Hydrocarbon": 0.25
+      },
+      "scale": 1.0,
+      "limits": [
+        900.0,
+        99999.0,
+        1000.0,
+        99999.0
+      ]
+    },
+    {
+      "name": "Electrum",
+      "advanced": false,
+      "parts": {
+        "Silver": 0.5,
+        "Gold": 0.5
+      },
+      "scale": 1.0,
+      "limits": [
+        600.0,
+        99999.0,
+        800.0,
+        2400.0
+      ]
+    },
+    {
+      "name": "Invar",
+      "advanced": false,
+      "parts": {
+        "Iron": 0.5,
+        "Nickel": 0.5
+      },
+      "scale": 1.0,
+      "limits": [
+        1200.0,
+        1500.0,
+        18000.0,
+        20000.0
+      ]
+    },
+    {
+      "name": "Constantan",
+      "advanced": false,
+      "parts": {
+        "Copper": 0.5,
+        "Nickel": 0.5
+      },
+      "scale": 1.0,
+      "limits": [
+        1000.0,
+        99999.0,
+        20000.0,
+        99999.0
+      ]
+    },
+    {
+      "name": "Solder",
+      "advanced": false,
+      "parts": {
+        "Iron": 0.5,
+        "Lead": 0.5
+      },
+      "scale": 1.0,
+      "limits": [
+        350.0,
+        550.0,
+        1000.0,
+        99999.0
+      ]
+    },
+    {
+      "name": "Astroloy",
+      "advanced": true,
+      "parts": {
+        "Steel": 0.5,
+        "Copper": 0.25,
+        "Cobalt": 0.25
+      },
+      "scale": 0.25,
+      "limits": [
+        1000.0,
+        2000.0,
+        30000.0,
+        40000.0
+      ]
+    },
+    {
+      "name": "Hastelloy",
+      "advanced": true,
+      "parts": {
+        "Silver": 0.5,
+        "Nickel": 0.25,
+        "Cobalt": 0.25
+      },
+      "scale": 0.25,
+      "limits": [
+        950.0,
+        1000.0,
+        25000.0,
+        30000.0
+      ]
+    },
+    {
+      "name": "Inconel",
+      "advanced": true,
+      "parts": {
+        "Gold": 0.5,
+        "Nickel": 0.25,
+        "Steel": 0.25
+      },
+      "scale": 0.25,
+      "limits": [
+        600.0,
+        900.0,
+        23500.0,
+        24000.0
+      ]
+    },
+    {
+      "name": "Waspaloy",
+      "advanced": true,
+      "parts": {
+        "Lead": 0.5,
+        "Nickel": 0.25,
+        "Silver": 0.25
+      },
+      "scale": 0.25,
+      "limits": [
+        400.0,
+        800.0,
+        50000.0,
+        60000.0
+      ]
+    },
+    {
+      "name": "Stellite",
+      "advanced": true,
+      "parts": {
+        "Silicon": 0.5,
+        "Silver": 0.25,
+        "Cobalt": 0.25
+      },
+      "scale": 0.25,
+      "limits": [
+        1800.0,
+        2500.0,
+        10000.0,
+        20000.0
+      ]
+    }
+  ],
+  "crops": {
+    "Soybean": [
+      600,
+      300
+    ],
+    "Corn": [
+      500,
+      200
+    ],
+    "Fern": [
+      480,
+      300
+    ],
+    "DargaFern": [
+      480,
+      300
+    ],
+    "Mushroom": [
+      0,
+      1100
+    ],
+    "SwitchGrass": [
+      600,
+      300
+    ],
+    "Potato": [
+      300,
+      200
+    ],
+    "Pumpkin": [
+      500,
+      100
+    ],
+    "Rice": [
+      600,
+      300
+    ],
+    "Tomato": [
+      480,
+      300
+    ],
+    "Sugarcane": [
+      500,
+      200
+    ],
+    "Cocoa": [
+      500,
+      200
+    ],
+    "WinterspawnAlpha": [
+      600,
+      300
+    ],
+    "WinterspawnBeta": [
+      600,
+      300
+    ],
+    "HadesAlpha": [
+      600,
+      300
+    ],
+    "HadesBeta": [
+      600,
+      300
+    ]
+  },
+  "worlds": {
+    "Mars": {
+      "CarbonDioxide": 8.66,
+      "Nitrogen": 0.27,
+      "Oxygen": 0.131,
+      "Pollutant": 0.058
+    },
+    "Europa": {
+      "Oxygen": 340.0
+    },
+    "Vulcan": {
+      "CarbonDioxide": 12.0,
+      "Volatiles": 27.0,
+      "Hydrogen": 3.0,
+      "Pollutant": 15.0
+    },
+    "Venus": {
+      "CarbonDioxide": 200.0,
+      "HydrochloricAcid": 90.0,
+      "Nitrogen": 21.5,
+      "Pollutant": 0.05
+    }
+  }
+}
