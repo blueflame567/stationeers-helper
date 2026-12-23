@@ -17,6 +17,7 @@
 - [x] Restore phase comparisons, calculator inputs, rocket views and IC10 drafts after reloading.
 - [x] Add a hidden visitor to the About dialog. Closing the dialog resets the surprise.
 - [x] Explore six worlds by region, inspect local deposits and compare all pinned-region mining zones with spoilers off by default.
+- [x] Disable Rocket Planner while keeping its code, tests and existing mission saves.
 
 ## Later releases
 

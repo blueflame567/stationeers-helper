@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { rocketPlannerEnabled } from "../src/features"
 
 test("move the probe, compare gases, select all or none and restore one", async ({ page }) => {
   await page.goto("/")
@@ -267,7 +268,23 @@ test("gas calculation and phase link", async ({ page }) => {
   await expect(page.getByText("Methane properties")).toBeVisible()
   await expect(page.getByRole("spinbutton", { name: "Pressure" })).toHaveValue("249.432")
 })
+test("disabled planner stays hidden and old links preserve saved missions", async ({ page }) => {
+  test.skip(rocketPlannerEnabled)
+  await page.goto("/")
+  await page.evaluate(() => localStorage.setItem("stationeers:rocket:1:shuttle", "saved plan"))
+  for (const path of ["/rockets", "/rockets/?old=1#plan"]) {
+    await page.goto(path)
+    await expect(page).toHaveURL("/")
+    await expect(page.getByRole("heading", { name: "Phase Diagram" })).toBeVisible()
+    await expect(page.locator('a[href="/rockets"]')).toHaveCount(0)
+    await expect(page.getByLabel("Mission", { exact: true })).toHaveCount(0)
+    expect(await page.evaluate(() => localStorage.getItem("stationeers:rocket:1:shuttle"))).toBe(
+      "saved plan",
+    )
+  }
+})
 test("crew warnings, payload, module ordering, persistence and plan export", async ({ page }) => {
+  test.skip(!rocketPlannerEnabled)
   await page.goto("/rockets")
   await page.getByLabel("Increase passengers").click()
   await expect(page.locator(".checks")).toContainText("one Crew Module Chair")

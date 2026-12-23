@@ -8,7 +8,6 @@ An independent, self-hosted workbench for Stationeers. The current reference is 
 | --- | --- |
 | **Phase Diagram** · `/` | Click or drag to move the probe, or focus the plot and use the arrow keys. Hold Shift for larger steps. Pick a substance by name or tick several boxes to compare curves. Select a comparison row to inspect its properties. |
 | **Gas Calculator** · `/gas` | Solve for pressure, volume, temperature or molar amount. Set a vessel size, enter mixture parts and follow a phase link to inspect that gas at the calculated conditions. |
-| **Rocket Planner** · `/rockets` | Configure a shuttle, orbital deployment, survey, mining or custom build. Order sections, fit equipment and review warnings. Open **Build list** for printing costs or **Export plan** for a text checklist. Each mission keeps a separate local save. |
 | **Planet Map** · `/map` | Browse 396 regions across Mars, the Moon, Europa, Mimas, Venus and Vulcan. Search by region, pin a location and optionally reveal deep-mining zones. |
 | **IC10 Simulator** · `/ic10` | Write IC10, attach devices and run or step through code. The editor uses the [Stationeers Code Simulator](https://github.com/Stationeers-ic/stationeers-code-simulator) with its own local saves. |
 
@@ -46,9 +45,11 @@ docker compose start
 
 The image builds with Node 24 and serves static files through Nginx. Document requests revalidate on reload. Fingerprinted bundles can be cached. After an upgrade, reload an already-open tab to see the new version.
 
-The diagram, calculator, rocket missions and IC10 editor save your work in this browser. Phase links open the specified substance and conditions. Once you edit a linked chart, reloading restores your edits. A different browser, hostname, protocol or port has separate storage. Export anything you need to keep before clearing site data.
+The diagram, calculator, map and IC10 editor save your work in this browser. Phase links open the specified substance and conditions. Once you edit a linked chart, reloading restores your edits. A different browser, hostname, protocol or port has separate storage. Export anything you need to keep before clearing site data.
 
-The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other four tools work entirely from this server.
+The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other three tools work entirely from this server.
+
+Rocket Planner is disabled. Old `/rockets` bookmarks open the Phase Diagram and existing mission saves stay in the browser. To restore the planner, set `rocketPlannerEnabled` in [src/features.ts](src/features.ts) to `true` and rebuild. The source and tests remain in the repository.
 
 ## HTTPS on Linux
 

@@ -18,8 +18,9 @@ import "@fontsource-variable/jetbrains-mono/index.css"
 import "./style.css"
 import PhasePage from "./phase/PhasePage"
 import GasPage from "./gas/GasPage"
-import RocketPage from "./rocket/RocketPage"
 import { gameBuild } from "./physics/substances"
+
+declare const __ROCKET_PLANNER__: boolean
 
 const repository = "https://github.com/blueflame567/stationeers-helper"
 const MapPage = lazy(() => import("./map/MapPage"))
@@ -46,13 +47,17 @@ const pages = [
     Page: GasPage,
     description: "Solve the ideal gas law and check the composition of a gas mixture.",
   },
-  {
-    href: "/rockets",
-    title: "Rocket Planner",
-    Icon: Rocket,
-    Page: RocketPage,
-    description: "Assemble a rocket, check its configuration and total the kits for your build.",
-  },
+  ...(__ROCKET_PLANNER__
+    ? [
+        {
+          href: "/rockets",
+          title: "Rocket Planner",
+          Icon: Rocket,
+          Page: lazy(() => import("./rocket/RocketPage")),
+          description: "Assemble a rocket, check its configuration and total the kits for your build.",
+        },
+      ]
+    : []),
   {
     href: "/map",
     title: "Planet Map",
@@ -63,7 +68,9 @@ const pages = [
   },
   { href: "/ic10", title: "IC10 Simulator", Icon: Cpu, Page: SimulatorPage, description: "" },
 ]
-const current = pages.find((p) => p.href === location.pathname.replace(/\/$/, "")) ?? pages[0]
+const path = location.pathname.replace(/\/$/, "")
+if (!__ROCKET_PLANNER__ && path === "/rockets") history.replaceState(null, "", "/")
+const current = pages.find((p) => p.href === path) ?? pages[0]
 document.title = current.title + " · Stationeers Helper"
 
 function App() {
@@ -123,7 +130,7 @@ function App() {
             </button>
           </div>
         )}
-        <Suspense fallback={<p role="status">Loading map…</p>}>
+        <Suspense fallback={<p role="status">Loading {current.title}…</p>}>
           <Page />
         </Suspense>
       </main>
@@ -154,10 +161,12 @@ function App() {
             points. The probe shows the regions in Stationpedia. Actual phase changes exchange heat over
             time.
           </p>
-          <p>
-            Rocket kit costs come from the Rocket Manufactory recipes. Check clearances, plumbing,
-            pressure and power in game before launch.
-          </p>
+          {__ROCKET_PLANNER__ && (
+            <p>
+              Rocket kit costs come from the Rocket Manufactory recipes. Check clearances, plumbing,
+              pressure and power in game before launch.
+            </p>
+          )}
           <a
             href="https://steamcommunity.com/app/544550/announcements/"
             target="_blank"
