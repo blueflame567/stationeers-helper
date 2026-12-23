@@ -136,6 +136,50 @@ test("Snap follows the vapor curve during a drag and releases on toggle", async 
   await page.locator(".plot > svg").click({ position: { x: 130, y: 50 } })
   expect(Number(await temp.inputValue())).toBeLessThan(30)
 })
+test("diagram restores comparisons and zoom, then honors edited shared conditions", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Choose substances" }).click()
+  await page.getByRole("checkbox", { name: "Compare Nitrogen" }).check()
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Axis zoom" }).click()
+  await page.getByRole("button", { name: "Zoom in X" }).click()
+  await page.getByRole("button", { name: "Snap", exact: true }).click()
+  const temp = page.getByRole("spinbutton", { name: "Temperature" })
+  await temp.fill("123")
+  await page.goto("/gas")
+  await page.goto("/")
+  await expect(page.locator(".comparison button")).toHaveCount(2)
+  await expect(page.locator(".zoom-control output").first()).toHaveText("2×")
+  await expect(page.getByRole("button", { name: "Snap", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  )
+  await expect(temp).toHaveValue("123")
+  await page.goto("/?gas=water&k=345&p=140")
+  await expect(temp).toHaveValue("345")
+  await temp.fill("310")
+  await page.reload()
+  await expect(temp).toHaveValue("310")
+  await expect(page.getByText("Water properties")).toBeVisible()
+})
+test("corrupt or unavailable storage leaves tools usable", async ({ page }) => {
+  await page.goto("/gas")
+  await page.evaluate(() =>
+    localStorage.setItem("stationeers:gas:1", JSON.stringify({ target: "invalid" })),
+  )
+  await page.reload()
+  await expect(page.locator(".answer output")).toContainText("249.42906")
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("Unavailable")
+      },
+    })
+  })
+  await page.goto("/")
+  await expect(page.getByText(/Browser storage is unavailable/)).toBeVisible()
+  await expect(page.getByRole("spinbutton", { name: "Temperature" })).toHaveValue("140")
+})
 test("gas calculation and phase link", async ({ page }) => {
   await page.goto("/gas")
   await expect(page.locator(".answer output")).toContainText("249.42906")
@@ -149,6 +193,11 @@ test("gas calculation and phase link", async ({ page }) => {
   await expect(page.locator(".mix-row").nth(1)).toContainText("166.288 kPa")
   await page.getByRole("button", { name: "Add gas" }).click()
   await page.getByRole("button", { name: "Remove Nitrogen" }).click()
+  await page.reload()
+  await expect(page.getByLabel("Solve for")).toHaveValue("pressure")
+  await expect(page.getByLabel("Mixture preset")).toHaveValue("Custom")
+  await expect(page.locator(".mix-row").nth(1)).toContainText("166.288 kPa")
+  await expect(page.getByRole("spinbutton", { name: "Temperature" })).toHaveValue("300")
   await page.getByTitle("View Methane phase diagram").click()
   await expect(page.getByText("Methane properties")).toBeVisible()
   await expect(page.getByRole("spinbutton", { name: "Pressure" })).toHaveValue("249.432")
@@ -167,6 +216,7 @@ test("crew warnings, payload, module ordering, persistence and plan export", asy
   await page.reload()
   await expect(page.getByLabel("Section 2 Payload bay")).toBeVisible()
   await page.getByRole("button", { name: /Build list/ }).click()
+  await page.reload()
   await expect(page.locator(".print-list")).toContainText("Orbital Launch Mount Payload")
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Export plan" }).click()
@@ -186,6 +236,8 @@ test("IC10 executes a register instruction and fills the available frame", async
   await page.keyboard.type("move r0 42")
   await frame.locator("#tour-step").click()
   await expect(frame.locator(".register input").first()).toHaveValue("42")
+  await page.reload()
+  await expect(editor).toContainText("move r0 42")
   const device = frame.locator("#tour-devises .p-card").first()
   if (await device.isVisible()) {
     const codeBounds = await editor.boundingBox(),

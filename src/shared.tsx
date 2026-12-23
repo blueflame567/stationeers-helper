@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
+import { readSnapshot } from "./storage"
 import { round } from "./physics/units"
 
 export function Segments<T extends string>({
@@ -103,15 +104,7 @@ export function Range({
 }
 
 export function useStored<T>(key: string, initial: T, validate: (v: unknown) => v is T) {
-  const [value, setValue] = useState<T>(() => {
-    try {
-      const v: unknown = JSON.parse(localStorage.getItem("stationeers:" + key) ?? "null")
-      if (validate(v)) return v
-    } catch {
-      /* use defaults */
-    }
-    return initial
-  })
+  const [value, setValue] = useState<T>(() => readSnapshot(key, validate) ?? initial)
   const [failed, setFailed] = useState(false)
   function update(next: T) {
     setValue(next)

@@ -70,9 +70,22 @@ function loadoutText(deck: Deck) {
 
 function Assembly({ mission, onMission }: { mission: Mission; onMission: (m: Mission) => void }) {
   const [plan, save, failed] = useStored("rocket:1:" + mission, example(mission), isPlan)
-  const [index, setIndex] = useState(plan.decks.length - 1)
-  const [tab, setTab] = useState("Equipment")
-  const [kind, setKind] = useState<Kind>("body")
+  const key = "rocket:view:1:" + mission
+  const [index, setIndex] = useStored(
+    key + ":section",
+    plan.decks.length - 1,
+    (v): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v < plan.decks.length,
+  )
+  const [tab, setTab] = useStored<string>(
+    key + ":tab",
+    "Equipment",
+    (v): v is string => v === "Equipment" || v === "Build list",
+  )
+  const [kind, setKind] = useStored<Kind>(
+    key + ":kind",
+    "body",
+    (v): v is Kind => typeof v === "string" && Object.hasOwn(kinds, v),
+  )
   const [confirmAction, setConfirm] = useState<"delete" | "reset" | null>(null)
   const confirm = useRef<HTMLDialogElement>(null)
   const { warnings, list, kitCount, materials, hullMass, engine } = analyze(plan, mission)

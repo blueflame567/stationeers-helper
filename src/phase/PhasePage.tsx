@@ -40,6 +40,8 @@ import {
   type TempUnit,
 } from "../physics/units"
 import { Numeric, Range, Segments } from "../shared"
+import { useSnapshot } from "../storage"
+import { defaults, restoreDiagram } from "./session"
 import Chart, { phases, type Point, type Scale } from "./Chart"
 import "./phase.css"
 
@@ -167,29 +169,49 @@ function Properties({ s, tUnit, pUnit }: { s: Substance; tUnit: TempUnit; pUnit:
     </section>
   )
 }
-const defaults = { k: 140, p: 101.325 }
+// A link sets the starting conditions only. Reload later edits from local storage.
+function clearLinkedConditions() {
+  if (!location.search) return
+  const url = new URL(location.href)
+  if (!["gas", "k", "p"].some((key) => url.searchParams.has(key))) return
+  for (const key of ["gas", "k", "p"]) url.searchParams.delete(key)
+  history.replaceState(history.state, "", url)
+}
+
 export default function PhasePage() {
-  const params = new URLSearchParams(location.search)
-  const [selected, setSelected] = useState([
-    substances.find((a) => a.id === params.get("gas")) ?? substances[0],
-  ])
+  const [saved] = useState(restoreDiagram)
+  const [selected, setSelected] = useState(() =>
+    saved.ids.map((id) => substances.find((a) => a.id === id)!),
+  )
   const empty = selected.length === 0
   const s = selected[0] ?? substances[0]
   const comparing = selected.length > 1
-  const [point, setPoint] = useState<Point>(() => {
-    const k = Number(params.get("k")),
-      p = Number(params.get("p"))
-    return k > 0 && k <= 10000 && p > 0 && p <= 1e9 ? { k, p } : defaults
-  })
-  const [tUnit, setTemp] = useState<TempUnit>("K")
-  const [pUnit, setPressure] = useState<PressureUnit>("kPa")
-  const [scale, setScale] = useState<Scale>(point.p < 1 ? "Linear" : "Log")
+  const [point, setPoint] = useState<Point>(saved.point)
+  const [tUnit, setTemp] = useState<TempUnit>(saved.tUnit)
+  const [pUnit, setPressure] = useState<PressureUnit>(saved.pUnit)
+  const [scale, setScale] = useState<Scale>(saved.scale)
   const [expanded, setExpanded] = useState(false)
-  const [showZoom, setShowZoom] = useState(false)
-  const [xZoom, setXZoom] = useState(fit)
-  const [yZoom, setYZoom] = useState(fit)
-  const [panSelected, setPanSelected] = useState(false)
-  const [snap, setSnap] = useState(false)
+  const [showZoom, setShowZoom] = useState(saved.showZoom)
+  const [xZoom, setXZoom] = useState(saved.xZoom)
+  const [yZoom, setYZoom] = useState(saved.yZoom)
+  const [panSelected, setPanSelected] = useState(saved.panSelected)
+  const [snap, setSnap] = useState(saved.snap)
+  const failed = useSnapshot(
+    "phase:1",
+    {
+      ids: selected.map((a) => a.id),
+      point,
+      tUnit,
+      pUnit,
+      scale,
+      xZoom,
+      yZoom,
+      snap,
+      showZoom,
+      panSelected,
+    },
+    clearLinkedConditions,
+  )
   const zoomed = xZoom.factor > 1 || yZoom.factor > 1
   const panMode = zoomed && panSelected
   function setAxes(x: Zoom, y: Zoom) {
@@ -237,6 +259,11 @@ export default function PhasePage() {
   }
   return (
     <>
+      {failed && (
+        <p className="notice">
+          Browser storage is unavailable. This diagram will only last until you leave.
+        </p>
+      )}
       <div className={"phase-layout" + (expanded ? " expanded" : "")}>
         <section className="panel diagram">
           <div className="chart-top between">

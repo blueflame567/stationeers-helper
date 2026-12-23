@@ -35,7 +35,9 @@ docker compose start
 
 The image builds with Node 24 and serves static files through Nginx. Document requests revalidate on reload. Fingerprinted bundles can be cached. After an upgrade, reload an already-open tab to see the new version.
 
-Plans and simulator saves live in browser storage for the current origin. A different browser, hostname, protocol or port has separate storage. Export anything you need to keep before clearing site data. The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other three tools work entirely from this server.
+The diagram, calculator, rocket missions and IC10 editor save your work in this browser. Phase links open the specified substance and conditions. Once you edit a linked chart, reloading restores your edits. A different browser, hostname, protocol or port has separate storage. Export anything you need to keep before clearing site data.
+
+The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other three tools work entirely from this server.
 
 ## Develop and verify
 

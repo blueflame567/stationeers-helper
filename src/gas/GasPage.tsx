@@ -15,7 +15,8 @@ import {
 import { Numeric, Segments } from "../shared"
 import { gases, phaseAt, substances } from "../physics/substances"
 import { fmt } from "../physics/units"
-import { R, composition, solve, type Ingredient, type Variable } from "./calculator"
+import { R, composition, solve, type Ingredient, type Variable, type State } from "./calculator"
+import { readSnapshot, useSnapshot, isRecord, inRange } from "../storage"
 import "./gas.css"
 
 const fields = {
@@ -54,12 +55,52 @@ function conversion(unit: string) {
   return { show: (n: number) => n / scale - offset, base: (n: number) => (n + offset) * scale }
 }
 
+type Calculation = { target: Variable; state: State; units: Units; mix: Ingredient[]; recipe: string }
+function validCalculation(v: unknown): v is Calculation {
+  if (!isRecord(v)) return false
+  const { target, state, units, mix, recipe } = v
+  if (
+    typeof target !== "string" ||
+    !Object.hasOwn(fields, target) ||
+    !isRecord(state) ||
+    !isRecord(units)
+  )
+    return false
+  for (const key of variables) {
+    const unit = units[key]
+    if (
+      typeof unit !== "string" ||
+      !fields[key].units.includes(unit) ||
+      !inRange(state[key], Number.MIN_VALUE, Number.MAX_VALUE)
+    )
+      return false
+  }
+  if (typeof recipe !== "string" || (recipe !== "Custom" && !Object.hasOwn(recipes, recipe)))
+    return false
+  if (!Array.isArray(mix) || !mix.length || mix.length > gases.length) return false
+  return (
+    mix.every((m) => isRecord(m) && gases.some((g) => g.id === m.id) && inRange(m.parts, 0, 1e6)) &&
+    new Set(mix.map((m) => m.id)).size === mix.length
+  )
+}
+function restoreCalculator() {
+  const saved = readSnapshot("gas:1", validCalculation)
+  if (saved) {
+    try {
+      return { ...saved, state: solve(saved.target, saved.state) }
+    } catch {
+      /* invalid derived result */
+    }
+  }
+}
 export default function GasPage() {
-  const [target, setTarget] = useState<Variable>("moles")
-  const [state, setState] = useState(initial)
-  const [units, setUnits] = useState(initialUnits)
-  const [mix, setMix] = useState(recipes[initialRecipe])
-  const [recipe, setRecipe] = useState(initialRecipe)
+  const [saved] = useState(restoreCalculator)
+  const [target, setTarget] = useState<Variable>(saved?.target ?? "moles")
+  const [state, setState] = useState(saved?.state ?? initial)
+  const [units, setUnits] = useState(saved?.units ?? initialUnits)
+  const [mix, setMix] = useState(saved?.mix ?? recipes[initialRecipe])
+  const [recipe, setRecipe] = useState(saved?.recipe ?? initialRecipe)
+  const failed = useSnapshot("gas:1", { target, state, units, mix, recipe })
   const rows = composition(mix, state)
   const energy = rows.reduce((v, r) => v + r.energy, 0)
   const available = gases.filter((g) => !mix.find((m) => m.id === g.id))
@@ -88,6 +129,11 @@ export default function GasPage() {
             Reset
           </button>
         </div>
+        {failed && (
+          <p className="notice">
+            Browser storage is unavailable. This calculation will only last until you leave.
+          </p>
+        )}
         <div className="target">
           <h3>Solve for</h3>
           <select
