@@ -245,6 +245,20 @@ test("IC10 executes a register instruction and fills the available frame", async
     expect(deviceBounds!.x).toBeGreaterThan(codeBounds!.x + codeBounds!.width - 1)
   }
 })
+test("hidden passenger only appears after five build taps and resets on close", async ({ page }) => {
+  await page.goto("/")
+  const about = page.getByRole("button", { name: "About and sources" })
+  await about.click()
+  const kitten = page.getByRole("img", { name: /kitten/ })
+  const build = page.locator("dialog .build-number")
+  await build.click({ clickCount: 4 })
+  await expect(kitten).toHaveCount(0)
+  await build.click()
+  await expect(kitten).toBeVisible()
+  await page.keyboard.press("Escape")
+  await about.click()
+  await expect(kitten).toHaveCount(0)
+})
 test("every route fits a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   for (const path of ["/", "/ic10", "/gas", "/rockets"]) {

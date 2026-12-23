@@ -392,6 +392,11 @@ dialog::backdrop {
   display: grid;
   gap: 14px;
 }
+.build-number {
+  font: inherit;
+  touch-action: manipulation;
+  user-select: none;
+}
 .dialog-content a {
   color: var(--mint);
   justify-content: start;

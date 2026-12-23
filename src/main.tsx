@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client"
-import { useRef } from "react"
+import { useRef, useState } from "react"
+import OrbitKitten from "./OrbitKitten"
 import {
   ChartSpline,
   Calculator,
@@ -57,6 +58,7 @@ document.title = current.title + " · Stationeers Helper"
 
 function App() {
   const info = useRef<HTMLDialogElement>(null)
+  const [taps, setTaps] = useState(0)
   const { Page } = current
   return (
     <>
@@ -115,6 +117,7 @@ function App() {
       </main>
       <dialog
         ref={info}
+        onClose={() => setTaps(0)}
         onClick={(e) => {
           if (e.target === info.current) info.current?.close()
         }}
@@ -127,8 +130,13 @@ function App() {
             </button>
           </div>
           <p>
-            Stationeers Helper is an independent companion for the Low Orbit update, build {gameBuild}.
+            Stationeers Helper is an independent companion for the Low Orbit update, build{" "}
+            <button className="build-number" onClick={() => setTaps((n) => (n + 1) % 6)}>
+              {gameBuild}
+            </button>
+            .
           </p>
+          {taps === 5 && <OrbitKitten />}
           <p>
             The phase curves use the game’s evaporation coefficients, pressure limits and freezing
             points. The probe shows the regions in Stationpedia. Actual phase changes exchange heat over
