@@ -136,6 +136,35 @@ test("Snap follows the vapor curve during a drag and releases on toggle", async 
   await page.locator(".plot > svg").click({ position: { x: 130, y: 50 } })
   expect(Number(await temp.inputValue())).toBeLessThan(30)
 })
+test("Snap labels the moving probe with the active comparison gas", async ({ page }) => {
+  await page.goto("/")
+  const snap = page.getByRole("button", { name: "Snap", exact: true })
+  const name = page.locator(".plot .probe-name")
+  const readings = page.locator(".plot .tip").first()
+  await expect(name).toHaveCount(0)
+  await snap.click()
+  await expect(name).toHaveText("Oxygen")
+  await page.getByRole("button", { name: "Choose substances" }).click()
+  await page.getByRole("checkbox", { name: "Compare Nitrogen" }).check()
+  await page.keyboard.press("Escape")
+  await page.getByTitle("Show Nitrogen properties").click()
+  await expect(name).toHaveText("Nitrogen")
+  const chart = page.locator(".plot > svg")
+  for (const width of [1360, 360]) {
+    await page.setViewportSize({ width, height: 880 })
+    await chart.click({ position: { x: 120, y: 45 } })
+    await expect(name).toBeVisible()
+    await expect(readings).toContainText("K")
+    await expect(readings).toContainText("kPa")
+    const titleBox = (await name.boundingBox())!
+    const valueBox = (await readings.boundingBox())!
+    expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(valueBox.y)
+    expect(valueBox.x).toBeGreaterThanOrEqual(0)
+    expect(valueBox.x + valueBox.width).toBeLessThanOrEqual(width)
+  }
+  await snap.click()
+  await expect(name).toHaveCount(0)
+})
 test("diagram restores comparisons and zoom, then honors edited shared conditions", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: "Choose substances" }).click()

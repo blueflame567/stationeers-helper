@@ -123,21 +123,19 @@ export default function Chart({
   const liquidY = top + (y(saturation(s, (s.freeze + s.critical) / 2)) - top) * 0.45
   const gasX = left + width * 0.81
   const gasY = top + height * 0.69
-  const probeText =
-    fmt(displayTemp(point.k, tUnit), 2) +
-    " " +
-    tUnit +
-    "  ·  " +
-    fmt(displayPressure(point.p, pUnit), pUnit === "MPa" ? 5 : 2) +
-    " " +
-    pUnit
-  const textWidth = probeText.length * 7.25 + 21
+  const temperature = fmt(displayTemp(point.k, tUnit), 2) + " " + tUnit
+  const pressure = fmt(displayPressure(point.p, pUnit), pUnit === "MPa" ? 5 : 2) + " " + pUnit
+  const probeText = temperature + " · " + pressure
+  const lineWidth = (line: string) => line.length * 7.25 + 21
+  const readings = snap && lineWidth(probeText) > width - 6 ? [temperature, pressure] : [probeText]
+  const textWidth = Math.max(...readings.map(lineWidth), snap ? lineWidth(s.name) : 0)
+  const tipHeight = 32 + (snap ? 18 : 0) + (readings.length - 1) * 16
   const tipX = clamp(
     px + 14 + textWidth < right ? px + 14 : px - 14 - textWidth,
     left + 3,
     right - textWidth - 3,
   )
-  const tipY = py - 46 < top ? py + 14 : py - 46
+  const tipY = py - tipHeight - 14 < top ? py + 14 : py - tipHeight - 14
   return (
     <div className={panMode ? "plot pan-mode" : "plot"} ref={holder}>
       <svg
@@ -351,12 +349,30 @@ export default function Chart({
           <>
             <circle cx={px} cy={py} r="12" fill="#ffffff19" stroke="#ffffff33" />
             <circle cx={px} cy={py} r="5.5" fill="var(--mint)" stroke="#fff" strokeWidth="2.5" />
-            {!small && textWidth < width && (
-              <g transform={"translate(" + tipX + " " + tipY + ")"}>
-                <rect rx="6" width={textWidth} height="32" stroke="#647077" fill="#14181ef5" />
-                <text x={textWidth / 2} y="20.5" className="tip" textAnchor="middle">
-                  {probeText}
-                </text>
+            {(!small || snap) && textWidth <= width - 6 && (
+              <g
+                transform={"translate(" + tipX + " " + tipY + ")"}
+                textAnchor="middle"
+                pointerEvents="none"
+              >
+                <rect rx="6" width={textWidth} height={tipHeight} stroke="#647077" fill="#14181ef5" />
+                {snap && (
+                  <text
+                    x={textWidth / 2}
+                    y="19"
+                    className="probe-name"
+                    fill={s.color}
+                    fontWeight="600"
+                    fontSize="13"
+                  >
+                    {s.name}
+                  </text>
+                )}
+                {readings.map((line, i) => (
+                  <text key={i} x={textWidth / 2} y={(snap ? 38.5 : 20.5) + i * 16} className="tip">
+                    {line}
+                  </text>
+                ))}
               </g>
             )}
           </>
