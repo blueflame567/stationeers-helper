@@ -1,0 +1,21 @@
+{
+	admin off
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SITE_HOST:stationeershelper.com} {
+	# The CDN terminates TLS. Use HTTP-01 to validate the origin.
+	tls {
+		issuer acme {
+			disable_tlsalpn_challenge
+		}
+	}
+	reverse_proxy 127.0.0.1:18080
+}
+
+# Keep the old browser origin available for locally saved work.
+http://{$LEGACY_HOST:localhost} {
+	reverse_proxy 127.0.0.1:18080
+}

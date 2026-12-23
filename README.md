@@ -1,5 +1,7 @@
 # Stationeers Helper
 
+[Open Stationeers Helper](https://stationeershelper.com/)
+
 An independent, self-hosted workbench for Stationeers. The current reference is **0.2.6437.27829**, the December 18, 2026 hotfix for the [Low Orbit update](https://steamcommunity.com/app/544550/announcements/). See [game data and assumptions](docs/game-data.md) for the source of each calculation.
 
 | Page | What you can do |
@@ -47,6 +49,15 @@ The image builds with Node 24 and serves static files through Nginx. Document re
 The diagram, calculator, rocket missions and IC10 editor save your work in this browser. Phase links open the specified substance and conditions. Once you edit a linked chart, reloading restores your edits. A different browser, hostname, protocol or port has separate storage. Export anything you need to keep before clearing site data.
 
 The simulator loads localized device catalogs and images from `assets.ic10.dev`. Those resources require an internet connection. The other four tools work entirely from this server.
+
+## HTTPS on Linux
+
+The hosted site runs [Caddy](https://caddyserver.com/docs/automatic-https) as a separate Compose project. It stays up when the web container changes. Point your domain at the server, allow TCP ports 80 and 443 and ensure the HTTP certificate challenge path reaches Caddy. When using Cloudflare, use [Full (strict)](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/) once the origin certificate is valid.
+
+1. Set `PORT=127.0.0.1:18080` in the app's `.env` and start the app. Check `curl -fsS http://127.0.0.1:18080/health`.
+2. Copy `deploy/edge` to a persistent directory outside the release tree. In that directory's `.env`, set `SITE_HOST` to your domain. Optionally set `LEGACY_HOST` to the old IP address to let users access saves on that HTTP origin. It defaults to localhost.
+3. From the persistent directory, run `docker compose config --quiet`, then `docker compose up -d`. Preserve the named volumes for automatic certificate renewal.
+4. Check that HTTP redirects to HTTPS with paths and queries intact. Verify `/health` over HTTPS and run the browser suite with `TEST_URL` set to the HTTPS origin.
 
 ## Develop and verify
 

@@ -13,6 +13,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Validate the optional HTTPS proxy
+        working-directory: deploy/edge
+        run: |
+          docker compose config --quiet
+          docker compose run --rm --no-deps proxy caddy validate --config /etc/caddy/Caddyfile
       - name: Build the image, type-check and run calculation tests
         run: docker compose build
       - run: npx playwright install --with-deps --only-shell chromium
