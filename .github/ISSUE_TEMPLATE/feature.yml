@@ -20,6 +20,4 @@ body:
     id: done
     attributes:
       label: How would you verify it works?
-      description: Describe an action and the result you expect.
-    validations:
-      required: true
+      description: Optional. Share a way to check the result if you have one.
